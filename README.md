@@ -21,18 +21,25 @@ Firebase for login, database and hosting
 
 ## Folders
 
-index.html is the home page. css/ has the styles and js/ has the scripts, one small module per job:
+index.html is the home page, login.html and register.html are the account pages. css/ has the styles and js/ has the scripts, one small module per job:
 
 - firebase.js sets up Firebase and exports auth, db and storage
+- auth.js has the AuthService class (register, log in, log out, role lookup)
+- form.js has the small helpers that show form errors
+- login.js and register.js handle the two account forms
 - layout.js draws the header and footer shared by every page
 - app.js is the entry point each page loads
+
+firestore.rules holds the Firestore security rules, published from the Firebase console.
 
 ## Running it
 
 The scripts are ES modules, so the site has to be served (Live Server in VS Code or `python -m http.server`), it won't load from a file path.
 
-The Firebase web app config lives in js/firebase.js.
+The Firebase web app config lives in js/firebase.js. Email and password sign-in has to be switched on in the Firebase console, and the rules from firestore.rules published.
+
+Staff accounts are made by hand: add the user under Authentication, then add a document in the users collection with the same ID and role set to "staff". Everyone who registers on the site is an adopter.
 
 ## Status
 
-Just getting started, only the page layout and Firebase set-up are in so far.
+Page layout, Firebase set-up and the register and log in pages are in so far.
