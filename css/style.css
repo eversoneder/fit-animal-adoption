@@ -68,6 +68,10 @@ nav {
     gap: 8px 20px;
 }
 
+nav span {
+    color: var(--muted);
+}
+
 main {
     flex: 1;
     padding-top: 24px;
