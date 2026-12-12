@@ -1,0 +1,53 @@
+import { animalService } from "./animals.js";
+
+const list = document.getElementById("animal-list");
+const message = document.getElementById("animal-message");
+
+async function createCard(animal) {
+    const card = document.createElement("article");
+    card.className = "animal-card";
+
+    if (animal.photo_path) {
+        const photo = document.createElement("img");
+        photo.alt = animal.name;
+        photo.src = await animalService.getPhotoUrl(animal.photo_path);
+        card.append(photo);
+    }
+
+    const details = document.createElement("div");
+    details.className = "details";
+
+    const name = document.createElement("h2");
+    name.textContent = animal.name;
+
+    const facts = document.createElement("p");
+    facts.className = "facts";
+    facts.textContent = [animal.species, animal.breed, animal.age_group, animal.size]
+        .filter(Boolean)
+        .join(" · ");
+
+    const description = document.createElement("p");
+    description.textContent = animal.description;
+
+    details.append(name, facts, description);
+    card.append(details);
+    return card;
+}
+
+async function showAnimals() {
+    message.textContent = "Loading animals...";
+    try {
+        const animals = await animalService.getAvailable();
+        if (animals.length === 0) {
+            message.textContent = "No animals are available right now.";
+            return;
+        }
+        message.textContent = "";
+        const cards = await Promise.all(animals.map(createCard));
+        list.append(...cards);
+    } catch (error) {
+        message.textContent = "The animals couldn't be loaded, please try again.";
+    }
+}
+
+showAnimals();
