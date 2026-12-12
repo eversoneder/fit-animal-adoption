@@ -2,12 +2,34 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isStaff() {
+      return request.auth != null
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "staff";
+    }
+
+    function validAnimal() {
+      let animal = request.resource.data;
+      return animal.name is string && animal.name.size() > 0 && animal.name.size() <= 50
+          && animal.species in ["Dog", "Cat", "Rabbit", "Bird", "Other"]
+          && animal.age_group in ["Puppy/Kitten", "Adult", "Senior"]
+          && animal.size in ["Small", "Medium", "Large"]
+          && animal.description is string && animal.description.size() > 0
+          && animal.description.size() <= 1000
+          && animal.status in ["available", "reserved", "adopted"];
+    }
+
     match /users/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null
                     && request.auth.uid == userId
                     && request.resource.data.role == "adopter";
       allow update, delete: if false;
+    }
+
+    match /animals/{animalId} {
+      allow read: if true;
+      allow create, update: if isStaff() && validAnimal();
+      allow delete: if isStaff();
     }
 
   }
