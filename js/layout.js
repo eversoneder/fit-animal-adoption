@@ -23,6 +23,10 @@ function renderNav(user) {
         window.location.href = "index.html";
     });
 
+    if (user.isStaff) {
+        nav.insertAdjacentHTML("beforeend", `<a href="add-animal.html">Add animal</a>`);
+    }
+
     nav.append(name, logout);
 }
 
