@@ -25,7 +25,9 @@ index.html is the home page, login.html and register.html are the account pages 
 
 - firebase.js sets up Firebase and exports auth, db and storage
 - auth.js has the AuthService class (register, log in, log out, role lookup)
-- animals.js has the AnimalService class (list available animals, add an animal with its photo)
+- animals.js has the AnimalService class (list available animals, add an animal with up to 5 photos)
+- carousel.js builds the photo slider used on the animal cards
+- confirm.js has the yes/no pop-up used before something is thrown away
 - home.js shows the animal cards on the home page
 - add-animal.js handles the staff add animal form
 - form.js has the small helpers that show form errors
@@ -45,4 +47,4 @@ Staff accounts are made by hand: add the user under Authentication, then add a d
 
 ## Status
 
-Page layout, Firebase set-up, the register and log in pages, the animal list and the staff add animal form are in so far.
+Page layout, Firebase set-up, the register and log in pages, the animal list and the staff add animal form with photos are in so far.
