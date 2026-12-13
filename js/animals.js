@@ -26,7 +26,7 @@ class AnimalService {
     uploadPhotos(animalId, photoFiles) {
         return Promise.all(photoFiles.map(async (file, index) => {
             const extension = file.type === "image/png" ? "png" : "jpg";
-            const photoPath = `animals/${animalId}/photo-${index + 1}.${extension}`;
+            const photoPath = `animals/${animalId}/${Date.now()}-${index + 1}.${extension}`;
             await uploadBytes(ref(storage, photoPath), file);
             return photoPath;
         }));
@@ -47,18 +47,15 @@ class AnimalService {
         });
     }
 
-    async update(animalId, animal, photoFiles) {
-        const changes = { ...animal };
-        let oldPaths = [];
+    async update(animalId, animal, keptPaths, photoFiles) {
+        const current = await this.getById(animalId);
+        const newPaths = await this.uploadPhotos(animalId, photoFiles);
 
-        if (photoFiles.length > 0) {
-            const current = await this.getById(animalId);
-            oldPaths = current.photo_paths;
-            changes.photo_paths = await this.uploadPhotos(animalId, photoFiles);
-        }
-
-        await updateDoc(doc(db, "animals", animalId), changes);
-        await this.deletePhotos(oldPaths.filter((path) => !changes.photo_paths.includes(path)));
+        await updateDoc(doc(db, "animals", animalId), {
+            ...animal,
+            photo_paths: [...keptPaths, ...newPaths]
+        });
+        await this.deletePhotos(current.photo_paths.filter((path) => !keptPaths.includes(path)));
     }
 
     async remove(animalId) {
