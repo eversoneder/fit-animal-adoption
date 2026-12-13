@@ -194,6 +194,62 @@ dialog p {
     margin-top: 0;
 }
 
+.button {
+    display: inline-block;
+    padding: 10px 20px;
+    color: #fff;
+    text-decoration: none;
+    background: var(--accent);
+    border-radius: 4px;
+}
+
+.button:hover {
+    color: #fff;
+    background: var(--accent-dark);
+}
+
+.button.secondary {
+    color: var(--text);
+    background: #fff;
+    border: 1px solid var(--border);
+}
+
+.button.secondary:hover {
+    color: var(--text);
+    background: var(--background);
+}
+
+.small {
+    padding: 6px 12px;
+    font-size: 0.9rem;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+th,
+td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.status {
+    text-transform: capitalize;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+}
+
 .error {
     margin: -8px 0 16px;
     font-size: 0.9rem;
