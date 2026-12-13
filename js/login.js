@@ -1,8 +1,10 @@
 import { authService } from "./auth.js";
-import { clearErrors, showFieldError, showFormMessage } from "./form.js";
+import { addPasswordToggle, clearErrors, showFieldError, showFormMessage } from "./form.js";
 
 const form = document.getElementById("login-form");
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+addPasswordToggle(form.elements.password);
 
 function isValid() {
     const fields = form.elements;
