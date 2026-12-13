@@ -11,25 +11,25 @@ class AnimalService {
             .sort((a, b) => b.created_at.toMillis() - a.created_at.toMillis());
     }
 
-    async add(animal, photoFile) {
+    async add(animal, photoFiles) {
         const animalRef = doc(collection(db, "animals"));
-        let photoPath = "";
 
-        if (photoFile) {
-            const extension = photoFile.type === "image/png" ? "png" : "jpg";
-            photoPath = `animals/${animalRef.id}/photo.${extension}`;
-            await uploadBytes(ref(storage, photoPath), photoFile);
-        }
+        const photoPaths = await Promise.all(photoFiles.map(async (file, index) => {
+            const extension = file.type === "image/png" ? "png" : "jpg";
+            const photoPath = `animals/${animalRef.id}/photo-${index + 1}.${extension}`;
+            await uploadBytes(ref(storage, photoPath), file);
+            return photoPath;
+        }));
 
         await setDoc(animalRef, {
             ...animal,
-            photo_path: photoPath,
+            photo_paths: photoPaths,
             created_at: serverTimestamp()
         });
     }
 
-    getPhotoUrl(photoPath) {
-        return getDownloadURL(ref(storage, photoPath));
+    getPhotoUrls(photoPaths) {
+        return Promise.all(photoPaths.map((photoPath) => getDownloadURL(ref(storage, photoPath))));
     }
 }
 
