@@ -188,6 +188,46 @@ button:disabled {
     object-fit: cover;
 }
 
+.carousel {
+    position: relative;
+}
+
+.carousel-button {
+    position: absolute;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 1.6rem;
+    line-height: 1;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+}
+
+.carousel-button:hover {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+.carousel-button.left {
+    left: 8px;
+}
+
+.carousel-button.right {
+    right: 8px;
+}
+
+.carousel-counter {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 2px 8px;
+    font-size: 0.8rem;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 10px;
+}
+
 .animal-card .details {
     padding: 12px 16px 16px;
 }
