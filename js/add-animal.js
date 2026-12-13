@@ -1,5 +1,6 @@
 import { authService } from "./auth.js";
 import { animalService } from "./animals.js";
+import { confirmDialog } from "./confirm.js";
 import { clearErrors, showFieldError, showFormMessage } from "./form.js";
 
 const form = document.getElementById("animal-form");
@@ -60,5 +61,16 @@ form.addEventListener("submit", async (event) => {
     } catch (error) {
         showFormMessage(form, "The animal wasn't saved, check your connection and try again.");
         button.disabled = false;
+    }
+});
+
+document.getElementById("cancel-button").addEventListener("click", async () => {
+    const sure = await confirmDialog(
+        "Cancel adding this animal? The information you entered will be lost.",
+        "Yes, cancel",
+        "No, keep editing"
+    );
+    if (sure) {
+        window.location.href = "index.html";
     }
 });
