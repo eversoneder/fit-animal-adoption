@@ -10,7 +10,7 @@
     <header id="site-header"></header>
 
     <main class="container">
-        <h1>Add an animal</h1>
+        <h1 id="form-title">Add an animal</h1>
         <p id="access-message"></p>
         <form id="animal-form" novalidate hidden>
             <label for="name">Name</label>
@@ -55,12 +55,17 @@
                 <option value="adopted">Adopted</option>
             </select>
 
+            <div id="current-photos" hidden>
+                <p class="label">Current photos (removed photos are deleted when you save)</p>
+                <div id="photo-list" class="photo-list"></div>
+            </div>
+
             <label for="photos">Photos (optional, up to 5 JPG or PNG files of 5 MB each)</label>
             <input type="file" id="photos" name="photos" accept="image/jpeg,image/png" multiple>
 
             <p class="form-message" role="alert"></p>
             <div class="form-actions">
-                <button type="submit">Add animal</button>
+                <button type="submit" id="save-button">Add animal</button>
                 <button type="button" id="cancel-button" class="secondary">Cancel</button>
             </div>
         </form>
@@ -69,6 +74,6 @@
     <footer id="site-footer"></footer>
 
     <script type="module" src="js/app.js"></script>
-    <script type="module" src="js/add-animal.js"></script>
+    <script type="module" src="js/animal-form.js"></script>
 </body>
 </html>
