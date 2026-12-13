@@ -15,6 +15,7 @@ service cloud.firestore {
           && animal.size in ["Small", "Medium", "Large"]
           && animal.description is string && animal.description.size() > 0
           && animal.description.size() <= 1000
+          && animal.photo_paths is list && animal.photo_paths.size() <= 5
           && animal.status in ["available", "reserved", "adopted"];
     }
 

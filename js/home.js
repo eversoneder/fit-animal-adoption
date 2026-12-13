@@ -1,4 +1,5 @@
 import { animalService } from "./animals.js";
+import { createCarousel } from "./carousel.js";
 
 const list = document.getElementById("animal-list");
 const message = document.getElementById("animal-message");
@@ -7,11 +8,9 @@ async function createCard(animal) {
     const card = document.createElement("article");
     card.className = "animal-card";
 
-    if (animal.photo_path) {
-        const photo = document.createElement("img");
-        photo.alt = animal.name;
-        photo.src = await animalService.getPhotoUrl(animal.photo_path);
-        card.append(photo);
+    if (animal.photo_paths.length > 0) {
+        const urls = await animalService.getPhotoUrls(animal.photo_paths);
+        card.append(createCarousel(urls, animal.name));
     }
 
     const details = document.createElement("div");

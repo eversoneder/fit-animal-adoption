@@ -1,9 +1,11 @@
 import { authService } from "./auth.js";
 import { animalService } from "./animals.js";
+import { confirmDialog } from "./confirm.js";
 import { clearErrors, showFieldError, showFormMessage } from "./form.js";
 
 const form = document.getElementById("animal-form");
 const accessMessage = document.getElementById("access-message");
+const maxPhotos = 5;
 const maxPhotoSize = 5 * 1024 * 1024;
 
 authService.onChange((user) => {
@@ -24,9 +26,12 @@ function isValid() {
         }
     }
 
-    const photo = fields.photo.files[0];
-    if (photo && (!["image/jpeg", "image/png"].includes(photo.type) || photo.size > maxPhotoSize)) {
-        showFieldError(fields.photo, "This file must be a JPG or PNG under 5 MB.");
+    const photos = [...fields.photos.files];
+    if (photos.length > maxPhotos) {
+        showFieldError(fields.photos, "Choose up to 5 photos.");
+        valid = false;
+    } else if (photos.some((photo) => !["image/jpeg", "image/png"].includes(photo.type) || photo.size > maxPhotoSize)) {
+        showFieldError(fields.photos, "Each photo must be a JPG or PNG under 5 MB.");
         valid = false;
     }
     return valid;
@@ -51,10 +56,21 @@ form.addEventListener("submit", async (event) => {
             size: fields.size.value,
             description: fields.description.value.trim(),
             status: fields.status.value
-        }, fields.photo.files[0]);
+        }, [...fields.photos.files]);
         window.location.href = "index.html";
     } catch (error) {
         showFormMessage(form, "The animal wasn't saved, check your connection and try again.");
         button.disabled = false;
+    }
+});
+
+document.getElementById("cancel-button").addEventListener("click", async () => {
+    const sure = await confirmDialog(
+        "Cancel adding this animal? The information you entered will be lost.",
+        "Yes, cancel",
+        "No, keep editing"
+    );
+    if (sure) {
+        window.location.href = "index.html";
     }
 });
