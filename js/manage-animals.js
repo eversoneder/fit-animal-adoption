@@ -1,11 +1,31 @@
 import { authService } from "./auth.js";
 import { animalService } from "./animals.js";
+import { confirmDialog } from "./confirm.js";
 
 const manage = document.getElementById("manage");
 const accessMessage = document.getElementById("access-message");
 const listMessage = document.getElementById("list-message");
 const rows = document.getElementById("animal-rows");
 let loaded = false;
+
+async function deleteAnimal(animal, row) {
+    const sure = await confirmDialog(
+        `Delete ${animal.name}? The record and its photos can't be brought back.`,
+        "Yes, delete",
+        "No, keep it"
+    );
+    if (!sure) {
+        return;
+    }
+
+    try {
+        await animalService.remove(animal.id);
+        row.remove();
+        listMessage.textContent = rows.children.length === 0 ? "No animals yet." : "";
+    } catch (error) {
+        listMessage.textContent = "The animal wasn't deleted, check your connection and try again.";
+    }
+}
 
 function createRow(animal) {
     const row = document.createElement("tr");
@@ -22,9 +42,15 @@ function createRow(animal) {
     edit.href = `animal-form.html?id=${animal.id}`;
     edit.textContent = "Edit";
 
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "danger small";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => deleteAnimal(animal, row));
+
     const actions = document.createElement("div");
     actions.className = "actions";
-    actions.append(edit);
+    actions.append(edit, remove);
 
     const cell = document.createElement("td");
     cell.append(actions);
