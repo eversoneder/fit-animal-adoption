@@ -25,7 +25,7 @@ index.html is the home page, login.html and register.html are the account pages,
 
 - firebase.js sets up Firebase and exports auth, db and storage
 - auth.js has the AuthService class (register, log in, log out, role lookup)
-- animals.js has the AnimalService class (list, add, edit and delete animals, with up to 5 photos each)
+- animals.js has the AnimalService class (list, add, edit and delete animals, with up to 5 photos each, the first one being the cover)
 - carousel.js builds the photo slider used on the animal cards
 - lightbox.js opens a photo full screen with the same left and right arrows
 - applications.js has the ApplicationService class (send an application with its documents, list applications, set a status, keep the document requests, add extra documents)
