@@ -1,5 +1,5 @@
 import { authService } from "./auth.js";
-import { addPasswordToggle, clearErrors, showFieldError, showFormMessage } from "./form.js";
+import { addPasswordToggle, clearErrors, clearErrorOnEdit, showFieldError, showFormMessage } from "./form.js";
 import { emailPattern } from "./validate.js";
 import { returnPage } from "./redirect.js";
 
@@ -22,6 +22,8 @@ function isValid() {
     }
     return valid;
 }
+
+clearErrorOnEdit(form);
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();

@@ -2,7 +2,7 @@ import { authService } from "./auth.js";
 import { animalService } from "./animals.js";
 import { applicationService } from "./applications.js";
 import { pageWithReturn } from "./redirect.js";
-import { clearErrors, showFieldError, showFormMessage } from "./form.js";
+import { clearErrors, clearErrorOnEdit, showFieldError, showFormMessage } from "./form.js";
 import { namePattern, emailPattern, phonePattern } from "./validate.js";
 
 const animalId = new URLSearchParams(window.location.search).get("animal");
@@ -142,6 +142,8 @@ authService.onChange((user) => {
 
 form.elements.own_or_rent.addEventListener("change", showConditionalFields);
 form.elements.had_pets_before.addEventListener("change", showConditionalFields);
+
+clearErrorOnEdit(form);
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();

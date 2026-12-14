@@ -1,7 +1,7 @@
 import { authService } from "./auth.js";
 import { animalService } from "./animals.js";
 import { confirmDialog } from "./confirm.js";
-import { clearErrors, showFieldError, showFormMessage } from "./form.js";
+import { clearErrors, clearErrorOnEdit, showFieldError, showFormMessage } from "./form.js";
 
 const form = document.getElementById("animal-form");
 const accessMessage = document.getElementById("access-message");
@@ -98,6 +98,8 @@ function isValid() {
     }
     return valid;
 }
+
+clearErrorOnEdit(form);
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
