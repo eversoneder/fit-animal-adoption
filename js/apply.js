@@ -1,7 +1,7 @@
 import { authService } from "./auth.js";
 import { animalService } from "./animals.js";
 import { applicationService } from "./applications.js";
-import { clearErrors, showFieldError } from "./form.js";
+import { clearErrors, showFieldError, showFormMessage } from "./form.js";
 import { namePattern, emailPattern, phonePattern } from "./validate.js";
 
 const animalId = new URLSearchParams(window.location.search).get("animal");
@@ -11,6 +11,8 @@ const choiceFields = ["residence_type", "own_or_rent", "has_yard", "had_pets_bef
 const allowedTypes = ["image/jpeg", "image/png", "application/pdf"];
 const maxFileSize = 5 * 1024 * 1024;
 let started = false;
+let currentUser = null;
+let currentAnimal = null;
 
 function showConditionalFields() {
     document.getElementById("landlord-field").hidden = form.elements.own_or_rent.value !== "Rent";
@@ -32,6 +34,8 @@ async function start(user) {
             return;
         }
         document.getElementById("apply-title").textContent = `Apply to adopt ${animal.name}`;
+        currentAnimal = animal;
+        currentUser = user;
 
         if (animal.status !== "available") {
             message.textContent = "This animal isn't available for adoption right now.";
@@ -96,6 +100,32 @@ function isValid() {
     return valid;
 }
 
+function collectAnswers() {
+    const fields = form.elements;
+    const renting = fields.own_or_rent.value === "Rent";
+    const hadPets = fields.had_pets_before.value === "Yes";
+
+    return {
+        first_name: fields.first_name.value.trim(),
+        last_name: fields.last_name.value.trim(),
+        mobile: fields.mobile.value.trim(),
+        landline: fields.landline.value.trim(),
+        email: fields.email.value.trim(),
+        home_address: fields.home_address.value.trim(),
+        residence_type: fields.residence_type.value,
+        own_or_rent: fields.own_or_rent.value,
+        landlord_permission: renting ? fields.landlord_permission.value : "",
+        has_yard: fields.has_yard.value,
+        had_pets_before: fields.had_pets_before.value,
+        previous_pets_details: hadPets ? fields.previous_pets_details.value.trim() : "",
+        hours_alone: fields.hours_alone.value,
+        activity_level: fields.activity_level.value,
+        committed_to_care: fields.committed_to_care.value,
+        motivation: fields.motivation.value.trim(),
+        additional_info: fields.additional_info.value.trim()
+    };
+}
+
 authService.onChange((user) => {
     if (!user) {
         message.innerHTML = `Please <a href="login.html">log in</a> or <a href="register.html">register</a> to apply.`;
@@ -111,10 +141,34 @@ authService.onChange((user) => {
 form.elements.own_or_rent.addEventListener("change", showConditionalFields);
 form.elements.had_pets_before.addEventListener("change", showConditionalFields);
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
     event.preventDefault();
     clearErrors(form);
     if (!isValid()) {
         form.querySelector(".error").scrollIntoView({ block: "center" });
+        return;
+    }
+
+    const fields = form.elements;
+    const button = document.getElementById("send-button");
+    button.disabled = true;
+    showFormMessage(form, "Sending your application...");
+    try {
+        const reference = await applicationService.submit(
+            currentUser.uid,
+            currentAnimal,
+            collectAnswers(),
+            [
+                { docType: "id", file: fields.id_file.files[0] },
+                { docType: "proof_of_address", file: fields.address_file.files[0] }
+            ],
+            (percent) => showFormMessage(form, `Uploading your documents... ${percent}%`)
+        );
+        form.hidden = true;
+        document.getElementById("reference").textContent = reference;
+        document.getElementById("confirmation").hidden = false;
+    } catch (error) {
+        showFormMessage(form, "Your application wasn't sent. Nothing has been saved, please try again.");
+        button.disabled = false;
     }
 });
