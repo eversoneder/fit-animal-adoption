@@ -10,6 +10,7 @@ const statusForm = document.getElementById("status-form");
 const accessMessage = document.getElementById("access-message");
 let loaded = false;
 let currentApplication = null;
+let requests = [];
 
 const sections = [
     ["Contact", [
@@ -93,6 +94,35 @@ async function showDocuments(application) {
     });
 }
 
+const requestLabels = {
+    open: "Waiting for documents",
+    answered: "Documents sent",
+    cancelled: "Cancelled"
+};
+
+function createRequestItem(request) {
+    const entry = document.createElement("li");
+
+    const heading = document.createElement("strong");
+    heading.textContent = `${formatDate(request.requested_at)}: ${requestLabels[request.status]}`;
+
+    const note = document.createElement("p");
+    note.textContent = request.note;
+
+    entry.append(heading, note);
+    return entry;
+}
+
+async function showRequests() {
+    const list = document.getElementById("request-history");
+    requests = await applicationService.getRequests(currentApplication.id);
+
+    document.getElementById("requests-heading").textContent =
+        requests.length === 0 ? "Document requests" : `Document requests (${requests.length})`;
+    document.getElementById("requests-empty").hidden = requests.length > 0;
+    list.replaceChildren(...requests.map(createRequestItem));
+}
+
 function showSummary() {
     const application = currentApplication;
     document.getElementById("review-summary").textContent =
@@ -119,6 +149,10 @@ async function changeStatus(status) {
         showFieldError(statusForm.elements.staff_note, "Add a note for the adopter.");
         return;
     }
+    if (status === "documents requested" && requests.some((item) => item.status === "open")) {
+        showFormMessage(statusForm, "A request is already open. Edit or cancel it first.");
+        return;
+    }
     if (changes[status] && !await confirmDialog(changes[status].question, changes[status].yes, "No, go back")) {
         return;
     }
@@ -128,6 +162,7 @@ async function changeStatus(status) {
         currentApplication.status = status;
         currentApplication.staff_note = note;
         showSummary();
+        await showRequests();
         document.getElementById("status-result").textContent = `Status changed to ${statusLabel(status).toLowerCase()}.`;
     } catch (error) {
         showFormMessage(statusForm, "The status wasn't changed, check your connection and try again.");
@@ -149,6 +184,7 @@ async function showApplication() {
         showSummary();
         showAnswers(application);
         await showDocuments(application);
+        await showRequests();
         review.hidden = false;
     } catch (error) {
         accessMessage.textContent = "The application couldn't be loaded, please try again.";
