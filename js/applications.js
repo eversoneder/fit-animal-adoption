@@ -38,6 +38,13 @@ class ApplicationService {
         return getDownloadURL(ref(storage, storagePath));
     }
 
+    async getRequests(applicationId) {
+        const snapshot = await getDocs(collection(db, "applications", applicationId, "requests"));
+        return snapshot.docs
+            .map((item) => ({ id: item.id, ...item.data() }))
+            .sort((a, b) => a.requested_at.toMillis() - b.requested_at.toMillis());
+    }
+
     async setStatus(application, status, note) {
         const batch = writeBatch(db);
         batch.update(doc(db, "applications", application.id), {
@@ -46,12 +53,56 @@ class ApplicationService {
             updated_at: serverTimestamp()
         });
 
+        if (status === "documents requested") {
+            batch.set(doc(collection(db, "applications", application.id, "requests")), {
+                note: note,
+                status: "open",
+                requested_at: serverTimestamp(),
+                updated_at: serverTimestamp()
+            });
+        } else {
+            const requests = await this.getRequests(application.id);
+            requests.filter((item) => item.status === "open").forEach((item) => {
+                batch.update(doc(db, "applications", application.id, "requests", item.id), {
+                    status: "cancelled",
+                    updated_at: serverTimestamp()
+                });
+            });
+        }
+
         if (status === "accepted") {
             const animal = await animalService.getById(application.animal_id);
             if (animal && animal.status === "available") {
                 batch.update(doc(db, "animals", animal.id), { status: "reserved" });
             }
         }
+        await batch.commit();
+    }
+
+    async editRequest(application, request, note) {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "applications", application.id, "requests", request.id), {
+            note: note,
+            updated_at: serverTimestamp()
+        });
+        batch.update(doc(db, "applications", application.id), {
+            staff_note: note,
+            updated_at: serverTimestamp()
+        });
+        await batch.commit();
+    }
+
+    async cancelRequest(application, request) {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "applications", application.id, "requests", request.id), {
+            status: "cancelled",
+            updated_at: serverTimestamp()
+        });
+        batch.update(doc(db, "applications", application.id), {
+            status: "pending",
+            staff_note: "",
+            updated_at: serverTimestamp()
+        });
         await batch.commit();
     }
 
@@ -67,7 +118,7 @@ class ApplicationService {
         });
     }
 
-    async addDocuments(userId, applicationId, files) {
+    async addDocuments(userId, applicationId, files, request) {
         const paths = await Promise.all(files.map(async (file, index) => {
             const extension = extensions[file.type] || "jpg";
             const path = `applications/${userId}/${applicationId}/other-${Date.now()}-${index + 1}.${extension}`;
@@ -88,6 +139,12 @@ class ApplicationService {
             status: "pending",
             updated_at: serverTimestamp()
         });
+        if (request) {
+            batch.update(doc(db, "applications", applicationId, "requests", request.id), {
+                status: "answered",
+                updated_at: serverTimestamp()
+            });
+        }
         await batch.commit();
     }
 
