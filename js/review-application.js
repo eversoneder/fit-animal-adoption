@@ -1,11 +1,15 @@
 import { authService } from "./auth.js";
 import { applicationService } from "./applications.js";
+import { confirmDialog } from "./confirm.js";
+import { clearErrors, showFieldError, showFormMessage } from "./form.js";
 import { statusLabel, formatDate } from "./format.js";
 
 const applicationId = new URLSearchParams(window.location.search).get("id");
 const review = document.getElementById("review");
+const statusForm = document.getElementById("status-form");
 const accessMessage = document.getElementById("access-message");
 let loaded = false;
+let currentApplication = null;
 
 const sections = [
     ["Contact", [
@@ -78,6 +82,47 @@ async function showDocuments(application) {
     });
 }
 
+function showSummary() {
+    const application = currentApplication;
+    document.getElementById("review-summary").textContent =
+        `Status: ${statusLabel(application.status)}. Sent ${formatDate(application.submitted_at)}. Reference ${application.id}.`;
+}
+
+const changes = {
+    accepted: {
+        question: "Accept this application? The animal will be marked as reserved.",
+        yes: "Yes, accept"
+    },
+    rejected: {
+        question: "Reject this application? The adopter will see it as rejected.",
+        yes: "Yes, reject"
+    }
+};
+
+async function changeStatus(status) {
+    clearErrors(statusForm);
+    document.getElementById("status-result").textContent = "";
+    const note = statusForm.elements.staff_note.value.trim();
+
+    if (status === "documents requested" && note === "") {
+        showFieldError(statusForm.elements.staff_note, "Add a note for the adopter.");
+        return;
+    }
+    if (changes[status] && !await confirmDialog(changes[status].question, changes[status].yes, "No, go back")) {
+        return;
+    }
+
+    try {
+        await applicationService.setStatus(currentApplication, status, note);
+        currentApplication.status = status;
+        currentApplication.staff_note = note;
+        showSummary();
+        document.getElementById("status-result").textContent = `Status changed to ${statusLabel(status).toLowerCase()}.`;
+    } catch (error) {
+        showFormMessage(statusForm, "The status wasn't changed, check your connection and try again.");
+    }
+}
+
 async function showApplication() {
     try {
         const application = applicationId ? await applicationService.getById(applicationId) : null;
@@ -86,10 +131,11 @@ async function showApplication() {
             return;
         }
 
+        currentApplication = application;
+        statusForm.elements.staff_note.value = application.staff_note || "";
         document.getElementById("review-title").textContent =
             `${application.first_name} ${application.last_name} applying for ${application.animal_name}`;
-        document.getElementById("review-summary").textContent =
-            `Status: ${statusLabel(application.status)}. Sent ${formatDate(application.submitted_at)}. Reference ${application.id}.`;
+        showSummary();
         showAnswers(application);
         await showDocuments(application);
         review.hidden = false;
@@ -109,3 +155,7 @@ authService.onChange((user) => {
         showApplication();
     }
 });
+
+document.getElementById("accept-button").addEventListener("click", () => changeStatus("accepted"));
+document.getElementById("reject-button").addEventListener("click", () => changeStatus("rejected"));
+document.getElementById("request-button").addEventListener("click", () => changeStatus("documents requested"));

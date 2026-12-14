@@ -19,6 +19,20 @@
 
             <h2>Documents</h2>
             <ul id="document-list" class="document-list"></ul>
+
+            <h2>Set status</h2>
+            <form id="status-form" novalidate>
+                <label for="staff_note">Note to the adopter (needed when requesting documents)</label>
+                <textarea id="staff_note" name="staff_note" rows="4" maxlength="500"></textarea>
+
+                <p id="status-result" class="progress" role="status"></p>
+                <p class="form-message" role="alert"></p>
+                <div class="form-actions">
+                    <button type="button" id="accept-button">Accept</button>
+                    <button type="button" id="reject-button" class="danger">Reject</button>
+                    <button type="button" id="request-button" class="secondary">Request documents</button>
+                </div>
+            </form>
         </section>
     </main>
 
