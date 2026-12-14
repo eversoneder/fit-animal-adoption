@@ -242,6 +242,10 @@ td {
     border-bottom: 1px solid var(--border);
 }
 
+.filter {
+    max-width: 260px;
+}
+
 .status {
     text-transform: capitalize;
 }
