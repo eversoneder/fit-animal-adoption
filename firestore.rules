@@ -19,12 +19,42 @@ service cloud.firestore {
           && animal.status in ["available", "reserved", "adopted"];
     }
 
+    function validApplication() {
+      let application = request.resource.data;
+      return application.user_id == request.auth.uid
+          && application.status == "pending"
+          && application.submitted_at == request.time
+          && application.updated_at == request.time
+          && application.first_name is string && application.first_name.size() > 0
+          && application.first_name.size() <= 50
+          && application.last_name is string && application.last_name.size() > 0
+          && application.last_name.size() <= 50
+          && application.home_address is string && application.home_address.size() > 0
+          && application.home_address.size() <= 300
+          && application.motivation is string && application.motivation.size() > 0
+          && application.motivation.size() <= 1000
+          && application.previous_pets_details.size() <= 500
+          && application.additional_info.size() <= 1000;
+    }
+
     match /users/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null
                     && request.auth.uid == userId
                     && request.resource.data.role == "adopter";
       allow update, delete: if false;
+    }
+
+    match /applications/{applicationId} {
+      allow create: if request.auth != null && validApplication();
+      allow read: if request.auth != null && resource.data.user_id == request.auth.uid;
+
+      match /documents/{documentId} {
+        allow create: if request.auth != null
+                      && getAfter(/databases/$(database)/documents/applications/$(applicationId)).data.user_id == request.auth.uid;
+        allow read: if request.auth != null
+                    && get(/databases/$(database)/documents/applications/$(applicationId)).data.user_id == request.auth.uid;
+      }
     }
 
     match /animals/{animalId} {
