@@ -110,7 +110,93 @@ function createRequestItem(request) {
     note.textContent = request.note;
 
     entry.append(heading, note);
+
+    if (request.status === "open") {
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "small secondary";
+        edit.textContent = "Edit";
+        edit.addEventListener("click", () => startEditing(entry, request));
+
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.className = "small danger";
+        cancel.textContent = "Cancel request";
+        cancel.addEventListener("click", () => cancelRequest(request));
+
+        actions.append(edit, cancel);
+        entry.append(actions);
+    }
     return entry;
+}
+
+function startEditing(entry, request) {
+    const field = document.createElement("textarea");
+    field.rows = 3;
+    field.maxLength = 500;
+    field.value = request.note;
+
+    const message = document.createElement("p");
+    message.className = "form-message";
+    message.setAttribute("role", "alert");
+
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "small";
+    save.textContent = "Save";
+    save.addEventListener("click", () => saveEdit(request, field, message));
+
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "small secondary";
+    back.textContent = "Back";
+    back.addEventListener("click", showRequests);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    actions.append(save, back);
+
+    entry.querySelector("p").replaceWith(field, message);
+    entry.querySelector(".actions").replaceWith(actions);
+    field.focus();
+}
+
+async function saveEdit(request, field, message) {
+    const note = field.value.trim();
+    if (note === "") {
+        message.textContent = "Add a note for the adopter.";
+        return;
+    }
+    try {
+        await applicationService.editRequest(currentApplication, request, note);
+        currentApplication.staff_note = note;
+        statusForm.elements.staff_note.value = note;
+        await showRequests();
+        document.getElementById("status-result").textContent = "The request was updated.";
+    } catch (error) {
+        message.textContent = "The request wasn't changed, check your connection and try again.";
+    }
+}
+
+async function cancelRequest(request) {
+    const question = "Cancel this request? The adopter won't see it any more and the application goes back to pending.";
+    if (!await confirmDialog(question, "Yes, cancel request", "No, keep it")) {
+        return;
+    }
+    try {
+        await applicationService.cancelRequest(currentApplication, request);
+        currentApplication.status = "pending";
+        currentApplication.staff_note = "";
+        statusForm.elements.staff_note.value = "";
+        showSummary();
+        await showRequests();
+        document.getElementById("status-result").textContent = "The request was cancelled.";
+    } catch (error) {
+        showFormMessage(statusForm, "The request wasn't cancelled, check your connection and try again.");
+    }
 }
 
 async function showRequests() {
