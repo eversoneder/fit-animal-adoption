@@ -1,5 +1,6 @@
 import { animalService } from "./animals.js";
 import { createCarousel } from "./carousel.js";
+import { openLightbox } from "./lightbox.js";
 
 const list = document.getElementById("animal-list");
 const message = document.getElementById("animal-message");
@@ -10,7 +11,9 @@ async function createCard(animal) {
 
     if (animal.photo_paths.length > 0) {
         const urls = await animalService.getPhotoUrls(animal.photo_paths);
-        card.append(createCarousel(urls, animal.name));
+        card.append(createCarousel(urls, animal.name, {
+            onImageClick: (index) => openLightbox(urls, index, animal.name)
+        }));
     }
 
     const details = document.createElement("div");
