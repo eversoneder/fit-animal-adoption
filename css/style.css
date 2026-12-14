@@ -1,8 +1,9 @@
 :root {
     --text: #222;
     --muted: #666;
-    --accent: #2a6f4f;
-    --accent-dark: #1d5239;
+    --accent: #b8520a;
+    --accent-dark: #8f3f06;
+    --header: #fff3d6;
     --border: #ddd;
     --background: #f7f7f5;
 }
@@ -42,8 +43,8 @@ h1, h2, h3 {
 }
 
 header {
-    background: #fff;
-    border-bottom: 1px solid var(--border);
+    background: var(--header);
+    border-bottom: 1px solid #f0d9a8;
 }
 
 .header-inner {
@@ -57,9 +58,22 @@ header {
 }
 
 .brand {
-    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.95rem;
     font-weight: bold;
+    line-height: 1.05;
+    color: #111;
     text-decoration: none;
+}
+
+.brand:hover {
+    color: #111;
+}
+
+.brand img {
+    display: block;
 }
 
 nav {

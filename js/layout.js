@@ -36,7 +36,10 @@ function renderNav(user) {
 export function renderLayout() {
     document.getElementById("site-header").innerHTML = `
         <div class="container header-inner">
-            <a class="brand" href="index.html">Animal adoption agency</a>
+            <a class="brand" href="index.html">
+                <img src="img/paw-orange.png" alt="" width="40" height="40">
+                <span>Animal<br>Adoption<br>Agency</span>
+            </a>
             <nav id="site-nav"></nav>
         </div>`;
 
