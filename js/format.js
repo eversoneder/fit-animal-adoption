@@ -7,3 +7,7 @@ export function animalFacts(animal) {
 export function statusLabel(status) {
     return status.charAt(0).toUpperCase() + status.slice(1);
 }
+
+export function formatDate(timestamp) {
+    return timestamp.toDate().toLocaleDateString("en-IE");
+}

@@ -74,7 +74,9 @@ nav span {
 
 main {
     flex: 1;
-    padding-top: 24px;
+}
+
+main.container {
     padding-bottom: 24px;
 }
 
@@ -242,8 +244,25 @@ td {
     border-bottom: 1px solid var(--border);
 }
 
+.filter {
+    max-width: 260px;
+}
+
 .status {
     text-transform: capitalize;
+}
+
+.request-card {
+    max-width: 480px;
+    margin-bottom: 16px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.request-card p:first-child {
+    margin-top: 0;
 }
 
 .reference {
@@ -285,6 +304,51 @@ td {
 form h2 {
     margin: 28px 0 12px;
     font-size: 1.2rem;
+}
+
+.answers dl {
+    margin: 0;
+}
+
+.answers dt {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.answers dd {
+    margin: 0;
+    white-space: pre-line;
+}
+
+.document-list {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.document-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.document-info {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.document-info span {
+    color: var(--muted);
+    overflow-wrap: anywhere;
 }
 
 .error {
@@ -468,8 +532,7 @@ form h2 {
 }
 
 @media (min-width: 700px) {
-    main {
-        padding-top: 40px;
+    main.container {
         padding-bottom: 40px;
     }
 }

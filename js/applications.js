@@ -1,6 +1,7 @@
-import { collection, doc, getDocs, query, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
-import { ref, uploadBytesResumable } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-storage.js";
+import { collection, doc, getDoc, getDocs, query, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+import { ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-storage.js";
 import { db, storage } from "./firebase.js";
+import { animalService } from "./animals.js";
 
 const openStatuses = ["pending", "documents requested"];
 const extensions = { "image/png": "png", "application/pdf": "pdf" };
@@ -14,6 +15,46 @@ class ApplicationService {
             .sort((a, b) => b.submitted_at.toMillis() - a.submitted_at.toMillis());
     }
 
+    async getAll() {
+        const snapshot = await getDocs(collection(db, "applications"));
+        return snapshot.docs
+            .map((item) => ({ id: item.id, ...item.data() }))
+            .sort((a, b) => b.submitted_at.toMillis() - a.submitted_at.toMillis());
+    }
+
+    async getById(applicationId) {
+        const snapshot = await getDoc(doc(db, "applications", applicationId));
+        return snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
+    }
+
+    async getDocuments(applicationId) {
+        const snapshot = await getDocs(collection(db, "applications", applicationId, "documents"));
+        return snapshot.docs
+            .map((item) => ({ id: item.id, ...item.data() }))
+            .sort((a, b) => a.uploaded_at.toMillis() - b.uploaded_at.toMillis());
+    }
+
+    getFileUrl(storagePath) {
+        return getDownloadURL(ref(storage, storagePath));
+    }
+
+    async setStatus(application, status, note) {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "applications", application.id), {
+            status: status,
+            staff_note: note,
+            updated_at: serverTimestamp()
+        });
+
+        if (status === "accepted") {
+            const animal = await animalService.getById(application.animal_id);
+            if (animal && animal.status === "available") {
+                batch.update(doc(db, "animals", animal.id), { status: "reserved" });
+            }
+        }
+        await batch.commit();
+    }
+
     async hasOpenApplication(userId, animalId) {
         const applications = await this.getMine(userId);
         return applications.some((item) => item.animal_id === animalId && openStatuses.includes(item.status));
@@ -24,6 +65,30 @@ class ApplicationService {
             const task = uploadBytesResumable(ref(storage, path), file);
             task.on("state_changed", (snapshot) => onBytes(snapshot.bytesTransferred), reject, resolve);
         });
+    }
+
+    async addDocuments(userId, applicationId, files) {
+        const paths = await Promise.all(files.map(async (file, index) => {
+            const extension = extensions[file.type] || "jpg";
+            const path = `applications/${userId}/${applicationId}/other-${Date.now()}-${index + 1}.${extension}`;
+            await this.uploadFile(path, file, () => {});
+            return path;
+        }));
+
+        const batch = writeBatch(db);
+        files.forEach((file, index) => {
+            batch.set(doc(collection(db, "applications", applicationId, "documents")), {
+                doc_type: "other",
+                storage_path: paths[index],
+                file_name: file.name,
+                uploaded_at: serverTimestamp()
+            });
+        });
+        batch.update(doc(db, "applications", applicationId), {
+            status: "pending",
+            updated_at: serverTimestamp()
+        });
+        await batch.commit();
     }
 
     async submit(userId, animal, answers, files, onProgress) {

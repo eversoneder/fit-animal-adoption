@@ -8,7 +8,7 @@ service firebase.storage {
     }
 
     match /applications/{userId}/{applicationId}/{file} {
-      allow read: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null && (request.auth.uid == userId || isStaff());
       allow create: if request.auth != null
                     && request.auth.uid == userId
                     && request.resource.contentType.matches("image/(jpeg|png)|application/pdf")
