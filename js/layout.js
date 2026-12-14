@@ -25,6 +25,8 @@ function renderNav(user) {
 
     if (user.isStaff) {
         nav.insertAdjacentHTML("beforeend", `<a href="manage-animals.html">Manage animals</a>`);
+    } else {
+        nav.insertAdjacentHTML("beforeend", `<a href="my-applications.html">My applications</a>`);
     }
 
     nav.append(name, logout);
