@@ -24,10 +24,19 @@
             <label for="password">Password</label>
             <input type="password" id="password" name="password" autocomplete="new-password">
 
+            <label for="confirm_password">Confirm password</label>
+            <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password">
+
             <p class="form-message" role="alert"></p>
             <button type="submit">Register</button>
         </form>
-        <p>Already have an account? <a href="login.html" id="login-link">Log in</a></p>
+        <p id="login-prompt">Already have an account? <a href="login.html" id="login-link">Log in</a></p>
+
+        <section id="success" class="success-panel" role="status" tabindex="-1" hidden>
+            <h2>Your account was created</h2>
+            <p>You can now log in with your email address <strong id="success-email"></strong> and the password you just chose.</p>
+            <a class="button" id="success-login" href="login.html">Log in</a>
+        </section>
     </main>
 
     <footer id="site-footer"></footer>
