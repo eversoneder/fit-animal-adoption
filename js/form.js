@@ -11,6 +11,16 @@ export function showFieldError(input, message) {
     anchor.after(error);
 }
 
+export function clearErrorOnEdit(form) {
+    form.addEventListener("input", (event) => {
+        const anchor = event.target.closest(".password-field") || event.target;
+        const next = anchor.nextElementSibling;
+        if (next && next.classList.contains("error")) {
+            next.remove();
+        }
+    });
+}
+
 export function showFormMessage(form, message) {
     form.querySelector(".form-message").textContent = message;
 }
