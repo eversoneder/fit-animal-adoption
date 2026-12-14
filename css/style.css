@@ -291,6 +291,24 @@ form h2 {
     font-size: 1.2rem;
 }
 
+.answers dl {
+    margin: 0;
+}
+
+.answers dt {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.answers dd {
+    margin: 0;
+    white-space: pre-line;
+}
+
+.document-list {
+    padding-left: 20px;
+}
+
 .error {
     margin: -8px 0 16px;
     font-size: 0.9rem;
