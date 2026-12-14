@@ -57,6 +57,32 @@ service cloud.firestore {
           && after.updated_at == request.time;
     }
 
+    function validNote(note) {
+      return note is string && note.size() > 0 && note.size() <= 500;
+    }
+
+    function validNewRequest() {
+      let request_data = request.resource.data;
+      return request_data.keys().hasOnly(["note", "status", "requested_at", "updated_at"])
+          && validNote(request_data.note)
+          && request_data.status == "open"
+          && request_data.requested_at == request.time
+          && request_data.updated_at == request.time;
+    }
+
+    function validRequestChange(owner) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let changed = after.diff(before).affectedKeys();
+      return before.status == "open"
+          && after.updated_at == request.time
+          && (
+            (isStaff() && changed.hasOnly(["note", "updated_at"]) && validNote(after.note))
+            || (isStaff() && changed.hasOnly(["status", "updated_at"]) && after.status == "cancelled")
+            || (owner && changed.hasOnly(["status", "updated_at"]) && after.status == "answered")
+          );
+    }
+
     match /users/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null
@@ -76,6 +102,16 @@ service cloud.firestore {
         allow read: if request.auth != null
                     && (get(/databases/$(database)/documents/applications/$(applicationId)).data.user_id == request.auth.uid
                         || isStaff());
+      }
+
+      match /requests/{requestId} {
+        allow create: if isStaff() && validNewRequest();
+        allow read: if request.auth != null
+                    && (get(/databases/$(database)/documents/applications/$(applicationId)).data.user_id == request.auth.uid
+                        || isStaff());
+        allow update: if request.auth != null
+                      && validRequestChange(get(/databases/$(database)/documents/applications/$(applicationId)).data.user_id == request.auth.uid);
+        allow delete: if false;
       }
     }
 
