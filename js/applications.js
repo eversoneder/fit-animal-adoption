@@ -132,7 +132,8 @@ class ApplicationService {
                 doc_type: "other",
                 storage_path: paths[index],
                 file_name: file.name,
-                uploaded_at: serverTimestamp()
+                uploaded_at: serverTimestamp(),
+                ...(request && { request_id: request.id })
             });
         });
         batch.update(doc(db, "applications", applicationId), {
@@ -142,6 +143,7 @@ class ApplicationService {
         if (request) {
             batch.update(doc(db, "applications", applicationId, "requests", request.id), {
                 status: "answered",
+                answered_at: serverTimestamp(),
                 updated_at: serverTimestamp()
             });
         }

@@ -79,7 +79,8 @@ service cloud.firestore {
           && (
             (isStaff() && changed.hasOnly(["note", "updated_at"]) && validNote(after.note))
             || (isStaff() && changed.hasOnly(["status", "updated_at"]) && after.status == "cancelled")
-            || (owner && changed.hasOnly(["status", "updated_at"]) && after.status == "answered")
+            || (owner && changed.hasOnly(["status", "updated_at", "answered_at"])
+                && after.status == "answered" && after.answered_at == request.time)
           );
     }
 
