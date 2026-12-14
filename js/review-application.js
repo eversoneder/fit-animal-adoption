@@ -78,9 +78,19 @@ async function showDocuments(application) {
         const fileName = document.createElement("span");
         fileName.textContent = item.file_name;
 
+        const sent = document.createElement("span");
+        sent.textContent = `Sent ${formatDate(item.uploaded_at)}`;
+
         const info = document.createElement("div");
         info.className = "document-info";
-        info.append(label, fileName);
+        info.append(label, fileName, sent);
+
+        const request = requests.find((entry) => entry.id === item.request_id);
+        if (request) {
+            const reason = document.createElement("span");
+            reason.textContent = `Asked for on ${formatDate(request.requested_at)}: ${request.note}`;
+            info.append(reason);
+        }
 
         const open = document.createElement("a");
         open.className = "button small";
@@ -100,16 +110,31 @@ const requestLabels = {
     cancelled: "Cancelled"
 };
 
+function requestDates(request) {
+    const dates = [`Requested ${formatDate(request.requested_at)}`];
+    if (request.status === "answered" && request.answered_at) {
+        dates.push(`sent ${formatDate(request.answered_at)}`);
+    }
+    if (request.status === "cancelled") {
+        dates.push(`cancelled ${formatDate(request.updated_at)}`);
+    }
+    return dates.join(", ");
+}
+
 function createRequestItem(request) {
     const entry = document.createElement("li");
 
     const heading = document.createElement("strong");
-    heading.textContent = `${formatDate(request.requested_at)}: ${requestLabels[request.status]}`;
+    heading.textContent = requestLabels[request.status];
+
+    const dates = document.createElement("div");
+    dates.className = "request-dates";
+    dates.textContent = requestDates(request);
 
     const note = document.createElement("p");
     note.textContent = request.note;
 
-    entry.append(heading, note);
+    entry.append(heading, dates, note);
 
     if (request.status === "open") {
         const actions = document.createElement("div");
@@ -269,8 +294,8 @@ async function showApplication() {
             `${application.first_name} ${application.last_name} applying for ${application.animal_name}`;
         showSummary();
         showAnswers(application);
-        await showDocuments(application);
         await showRequests();
+        await showDocuments(application);
         review.hidden = false;
     } catch (error) {
         accessMessage.textContent = "The application couldn't be loaded, please try again.";
