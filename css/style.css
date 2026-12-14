@@ -326,6 +326,51 @@ dialog p {
     overflow-x: auto;
 }
 
+@media (max-width: 699px) {
+    .table-wrap thead {
+        display: none;
+    }
+
+    .table-wrap table,
+    .table-wrap tbody {
+        display: block;
+        background: none;
+    }
+
+    .table-wrap tr {
+        display: block;
+        margin-bottom: 12px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+    }
+
+    .table-wrap td {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        text-align: right;
+    }
+
+    .table-wrap td:last-child {
+        border-bottom: 0;
+    }
+
+    .table-wrap td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        text-align: left;
+    }
+
+    .table-wrap td[data-label=""]::before {
+        content: none;
+    }
+
+    .table-wrap td[data-label=""] {
+        justify-content: flex-end;
+    }
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
