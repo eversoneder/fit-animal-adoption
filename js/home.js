@@ -30,7 +30,12 @@ async function createCard(animal) {
     const description = document.createElement("p");
     description.textContent = animal.description;
 
-    details.append(name, facts, description);
+    const link = document.createElement("a");
+    link.className = "button small";
+    link.href = `animal.html?id=${animal.id}`;
+    link.textContent = "View and adopt";
+
+    details.append(name, facts, description, link);
     card.append(details);
     return card;
 }

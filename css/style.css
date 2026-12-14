@@ -443,6 +443,10 @@ td {
     margin: 0;
 }
 
+.animal-card .button {
+    margin-top: 12px;
+}
+
 @media (min-width: 700px) {
     main {
         padding-top: 40px;
