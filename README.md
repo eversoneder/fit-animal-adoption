@@ -21,13 +21,16 @@ Firebase for login, database and hosting
 
 ## Folders
 
-index.html is the home page, login.html and register.html are the account pages and manage-animals.html and animal-form.html are the staff pages for adding, editing and deleting animals. css/ has the styles and js/ has the scripts, one small module per job:
+index.html is the home page, login.html and register.html are the account pages, animal.html shows one animal, apply.html is the adoption form, my-applications.html lists an adopter's applications and manage-animals.html and animal-form.html are the staff pages for adding, editing and deleting animals. css/ has the styles and js/ has the scripts, one small module per job:
 
 - firebase.js sets up Firebase and exports auth, db and storage
 - auth.js has the AuthService class (register, log in, log out, role lookup)
 - animals.js has the AnimalService class (list, add, edit and delete animals, with up to 5 photos each)
 - carousel.js builds the photo slider used on the animal cards
 - lightbox.js opens a photo full screen with the same left and right arrows
+- applications.js has the ApplicationService class (send an application with its documents, list an adopter's applications)
+- apply.js, animal.js and my-applications.js handle those three pages
+- validate.js, format.js and redirect.js hold small shared helpers
 - confirm.js has the yes/no pop-up used before something is thrown away
 - home.js shows the animal cards on the home page
 - manage-animals.js lists every animal for staff, with edit and delete
@@ -49,4 +52,4 @@ Staff accounts are made by hand: add the user under Authentication, then add a d
 
 ## Status
 
-Page layout, Firebase set-up, the register and log in pages, the animal list and staff add, edit and delete for animals are in so far.
+Page layout, Firebase set-up, the register and log in pages, the animal list and staff add, edit and delete for animals, and the adoption form with document upload are in so far.
