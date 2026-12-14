@@ -351,6 +351,33 @@ form h2 {
     overflow-wrap: anywhere;
 }
 
+.request-history {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.request-history li {
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.request-history p {
+    margin: 4px 0 0;
+    white-space: pre-line;
+}
+
+.request-history .actions {
+    margin-top: 10px;
+}
+
+.request-history textarea {
+    margin-top: 8px;
+}
+
 .error {
     margin: -8px 0 16px;
     font-size: 0.9rem;

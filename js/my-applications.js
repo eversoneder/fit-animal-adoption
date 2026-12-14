@@ -32,14 +32,14 @@ function createRow(application) {
     return row;
 }
 
-function createRequest(application) {
+function createRequest(application, request) {
     const card = document.createElement("div");
     card.className = "request-card";
 
     const note = document.createElement("p");
     const animal = document.createElement("strong");
     animal.textContent = application.animal_name;
-    note.append(animal, `: ${application.staff_note}`);
+    note.append(animal, `: ${request ? request.note : application.staff_note}`);
 
     const label = document.createElement("label");
     label.textContent = "Upload the extra documents (JPG, PNG or PDF, up to 5 MB each)";
@@ -56,13 +56,13 @@ function createRequest(application) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "Send documents";
-    button.addEventListener("click", () => sendDocuments(application, card, input, button));
+    button.addEventListener("click", () => sendDocuments(application, request, card, input, button));
 
     card.append(note, label, input, message, button);
     return card;
 }
 
-async function sendDocuments(application, card, input, button) {
+async function sendDocuments(application, request, card, input, button) {
     clearErrors(card);
     const files = [...input.files];
 
@@ -75,7 +75,7 @@ async function sendDocuments(application, card, input, button) {
     } else {
         button.disabled = true;
         try {
-            await applicationService.addDocuments(currentUser.uid, application.id, files);
+            await applicationService.addDocuments(currentUser.uid, application.id, files, request);
             await showApplications();
             message.textContent = "Thank you, your documents were sent.";
         } catch (error) {
@@ -95,7 +95,12 @@ async function showApplications() {
         table.hidden = applications.length === 0;
         requests.hidden = needDocuments.length === 0;
         rows.replaceChildren(...applications.map(createRow));
-        requestList.replaceChildren(...needDocuments.map(createRequest));
+
+        const openRequests = await Promise.all(needDocuments.map(async (item) => {
+            const history = await applicationService.getRequests(item.id);
+            return history.find((entry) => entry.status === "open");
+        }));
+        requestList.replaceChildren(...needDocuments.map((item, index) => createRequest(item, openRequests[index])));
     } catch (error) {
         message.textContent = "Your applications couldn't be loaded, please try again.";
     }

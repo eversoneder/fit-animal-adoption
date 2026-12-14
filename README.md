@@ -28,7 +28,7 @@ index.html is the home page, login.html and register.html are the account pages,
 - animals.js has the AnimalService class (list, add, edit and delete animals, with up to 5 photos each)
 - carousel.js builds the photo slider used on the animal cards
 - lightbox.js opens a photo full screen with the same left and right arrows
-- applications.js has the ApplicationService class (send an application with its documents, list applications, set a status, add extra documents)
+- applications.js has the ApplicationService class (send an application with its documents, list applications, set a status, keep the document requests, add extra documents)
 - apply.js, animal.js and my-applications.js handle the adopter pages
 - manage-applications.js and review-application.js handle the staff review pages
 - validate.js, format.js and redirect.js hold small shared helpers
@@ -53,4 +53,4 @@ Staff accounts are made by hand: add the user under Authentication, then add a d
 
 ## Status
 
-Page layout, Firebase set-up, the register and log in pages, the animal list and staff add, edit and delete for animals, the adoption form with document upload and the staff review of applications are in so far.
+Page layout, Firebase set-up, the register and log in pages, the animal list and staff add, edit and delete for animals, the adoption form with document upload and the staff review of applications are in so far. Each request for more documents is kept in a list under the application, so staff can see how many were made and can edit or cancel one that is still open.
