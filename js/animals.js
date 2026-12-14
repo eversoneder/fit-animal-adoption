@@ -36,9 +36,15 @@ class AnimalService {
         return Promise.all(photoPaths.map((photoPath) => deleteObject(ref(storage, photoPath)).catch(() => {})));
     }
 
-    async add(animal, photoFiles) {
+    async savePhotos(animalId, photos) {
+        const newPaths = await this.uploadPhotos(animalId, photos.filter((photo) => photo.file).map((photo) => photo.file));
+        let next = 0;
+        return photos.map((photo) => photo.file ? newPaths[next++] : photo.path);
+    }
+
+    async add(animal, photos) {
         const animalRef = doc(collection(db, "animals"));
-        const photoPaths = await this.uploadPhotos(animalRef.id, photoFiles);
+        const photoPaths = await this.savePhotos(animalRef.id, photos);
 
         await setDoc(animalRef, {
             ...animal,
@@ -47,15 +53,15 @@ class AnimalService {
         });
     }
 
-    async update(animalId, animal, keptPaths, photoFiles) {
+    async update(animalId, animal, photos) {
         const current = await this.getById(animalId);
-        const newPaths = await this.uploadPhotos(animalId, photoFiles);
+        const photoPaths = await this.savePhotos(animalId, photos);
 
         await updateDoc(doc(db, "animals", animalId), {
             ...animal,
-            photo_paths: [...keptPaths, ...newPaths]
+            photo_paths: photoPaths
         });
-        await this.deletePhotos(current.photo_paths.filter((path) => !keptPaths.includes(path)));
+        await this.deletePhotos(current.photo_paths.filter((path) => !photoPaths.includes(path)));
     }
 
     async remove(animalId) {
