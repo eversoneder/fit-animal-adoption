@@ -67,6 +67,30 @@ class ApplicationService {
         });
     }
 
+    async addDocuments(userId, applicationId, files) {
+        const paths = await Promise.all(files.map(async (file, index) => {
+            const extension = extensions[file.type] || "jpg";
+            const path = `applications/${userId}/${applicationId}/other-${Date.now()}-${index + 1}.${extension}`;
+            await this.uploadFile(path, file, () => {});
+            return path;
+        }));
+
+        const batch = writeBatch(db);
+        files.forEach((file, index) => {
+            batch.set(doc(collection(db, "applications", applicationId, "documents")), {
+                doc_type: "other",
+                storage_path: paths[index],
+                file_name: file.name,
+                uploaded_at: serverTimestamp()
+            });
+        });
+        batch.update(doc(db, "applications", applicationId), {
+            status: "pending",
+            updated_at: serverTimestamp()
+        });
+        await batch.commit();
+    }
+
     async submit(userId, animal, answers, files, onProgress) {
         const applicationRef = doc(collection(db, "applications"));
         const totalBytes = files.reduce((sum, item) => sum + item.file.size, 0);
