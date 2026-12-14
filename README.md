@@ -21,7 +21,7 @@ Firebase for login, database and hosting
 
 ## Folders
 
-index.html is the home page, login.html and register.html are the account pages, animal.html shows one animal, apply.html is the adoption form, my-applications.html lists an adopter's applications, manage-applications.html and review-application.html are where staff go through the applications, and manage-animals.html and animal-form.html are the staff pages for adding, editing and deleting animals. css/ has the styles, img/ has the logo and the home page picture and js/ has the scripts, one small module per job:
+index.html is the home page, login.html and register.html are the account pages, animal.html shows one animal, apply.html is the adoption form, my-applications.html lists an adopter's applications, manage-applications.html and review-application.html are where staff go through the applications, and manage-animals.html and animal-form.html are the staff pages for adding, editing and deleting animals. css/ has the styles, img/ has the logo and the home page picture, fonts/ has the Montserrat font and js/ has the scripts, one small module per job:
 
 - firebase.js sets up Firebase and exports auth, db and storage
 - auth.js has the AuthService class (register, log in, log out, role lookup)
@@ -37,6 +37,7 @@ index.html is the home page, login.html and register.html are the account pages,
 - manage-animals.js lists every animal for staff, with edit and delete
 - animal-form.js handles the staff form for adding and editing an animal
 - form.js has the small helpers that show form errors
+- table.js labels the table cells so the rows can stack on small screens
 - login.js and register.js handle the two account forms
 - layout.js draws the header and footer shared by every page
 - app.js is the entry point each page loads
