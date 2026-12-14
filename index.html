@@ -9,9 +9,30 @@
 <body>
     <header id="site-header"></header>
 
+    <section class="hero">
+        <div class="container hero-inner">
+            <div class="hero-text">
+                <h1>Fur real, they're waiting for you.</h1>
+                <p>Find an animal that needs a home and apply to adopt it online.</p>
+                <form id="search-form" class="search-card" hidden>
+                    <label for="species">Type of pet</label>
+                    <select id="species" name="species"></select>
+
+                    <label for="breed">Breed</label>
+                    <select id="breed" name="breed"></select>
+
+                    <label for="age_group">Age group</label>
+                    <select id="age_group" name="age_group"></select>
+
+                    <button type="submit">Find a match</button>
+                    <button type="button" id="clear-filters" class="secondary">Clear filters</button>
+                </form>
+            </div>
+            <img class="hero-image" src="img/cat-and-dog.webp" alt="A dog and a cat sitting together" width="680" height="681">
+        </div>
+    </section>
+
     <main class="container">
-        <h1>Animal adoption agency</h1>
-        <p>Find an animal that needs a home and apply to adopt it online.</p>
         <p id="animal-message"></p>
         <div id="animal-list" class="animal-grid"></div>
     </main>

@@ -528,6 +528,10 @@ form h2 {
     border-radius: 4px;
 }
 
+.animal-card[hidden] {
+    display: none;
+}
+
 .animal-card img {
     display: block;
     width: 100%;
@@ -679,8 +683,88 @@ form h2 {
     text-align: center;
 }
 
+.hero {
+    background: radial-gradient(ellipse at 75% 40%, #ffd36b 0%, #fdb93c 45%, #f59e0b 100%);
+}
+
+.hero-inner {
+    display: grid;
+    gap: 16px;
+    padding-top: 24px;
+    padding-bottom: 28px;
+}
+
+.hero h1 {
+    margin: 0 0 8px;
+    font-size: 1.9rem;
+    color: #1a1a1a;
+    text-wrap: balance;
+}
+
+.hero-text > p {
+    margin: 0 0 20px;
+    color: #3a2a00;
+}
+
+.hero-image {
+    order: -1;
+    justify-self: center;
+    width: 70%;
+    max-width: 260px;
+    height: auto;
+}
+
+.search-card {
+    max-width: 340px;
+    padding: 16px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.search-card label {
+    font-size: 0.9rem;
+}
+
+.search-card select {
+    margin-bottom: 12px;
+}
+
+.search-card button {
+    width: 100%;
+}
+
+.search-card button[type="submit"] {
+    background: #0b6e99;
+}
+
+.search-card button[type="submit"]:hover {
+    background: #085577;
+}
+
+.search-card .secondary {
+    margin-top: 8px;
+}
+
 @media (min-width: 700px) {
     main.container {
         padding-bottom: 40px;
+    }
+
+    .hero-inner {
+        grid-template-columns: 1fr 340px;
+        align-items: center;
+        padding-top: 40px;
+        padding-bottom: 40px;
+    }
+
+    .hero h1 {
+        font-size: 2.4rem;
+    }
+
+    .hero-image {
+        order: 0;
+        width: 100%;
+        max-width: none;
     }
 }
