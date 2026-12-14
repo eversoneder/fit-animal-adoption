@@ -74,7 +74,9 @@ nav span {
 
 main {
     flex: 1;
-    padding-top: 24px;
+}
+
+main.container {
     padding-bottom: 24px;
 }
 
@@ -503,8 +505,7 @@ form h2 {
 }
 
 @media (min-width: 700px) {
-    main {
-        padding-top: 40px;
+    main.container {
         padding-bottom: 40px;
     }
 }
