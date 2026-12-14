@@ -1,6 +1,7 @@
 import { authService } from "./auth.js";
 import { animalService } from "./animals.js";
 import { confirmDialog } from "./confirm.js";
+import { addLabels } from "./table.js";
 
 const manage = document.getElementById("manage");
 const accessMessage = document.getElementById("access-message");
@@ -64,6 +65,7 @@ async function showAnimals() {
         const animals = await animalService.getAll();
         listMessage.textContent = animals.length === 0 ? "No animals yet." : "";
         rows.append(...animals.map(createRow));
+        addLabels(rows.closest("table"));
     } catch (error) {
         listMessage.textContent = "The animals couldn't be loaded, please try again.";
     }

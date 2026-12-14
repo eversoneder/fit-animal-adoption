@@ -3,6 +3,7 @@ import { applicationService } from "./applications.js";
 import { pageWithReturn } from "./redirect.js";
 import { clearErrors, showFieldError, showFormMessage } from "./form.js";
 import { statusLabel, formatDate } from "./format.js";
+import { addLabels } from "./table.js";
 
 const message = document.getElementById("applications-message");
 const table = document.getElementById("applications");
@@ -95,6 +96,7 @@ async function showApplications() {
         table.hidden = applications.length === 0;
         requests.hidden = needDocuments.length === 0;
         rows.replaceChildren(...applications.map(createRow));
+        addLabels(rows.closest("table"));
 
         const openRequests = await Promise.all(needDocuments.map(async (item) => {
             const history = await applicationService.getRequests(item.id);

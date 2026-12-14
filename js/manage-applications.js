@@ -1,6 +1,7 @@
 import { authService } from "./auth.js";
 import { applicationService } from "./applications.js";
 import { statusLabel, formatDate } from "./format.js";
+import { addLabels } from "./table.js";
 
 const manage = document.getElementById("manage");
 const accessMessage = document.getElementById("access-message");
@@ -40,6 +41,7 @@ function showRows() {
     const shown = applications.filter((item) => filter.value === "" || item.status === filter.value);
     listMessage.textContent = shown.length === 0 ? "No applications to show." : "";
     rows.replaceChildren(...shown.map(createRow));
+    addLabels(rows.closest("table"));
 }
 
 async function loadApplications() {
