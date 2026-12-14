@@ -70,14 +70,25 @@ async function showDocuments(application) {
 
     documents.forEach((item, index) => {
         const entry = document.createElement("li");
-        entry.append(`${documentLabels[item.doc_type]}: ${item.file_name} `);
+
+        const label = document.createElement("strong");
+        label.textContent = documentLabels[item.doc_type];
+
+        const fileName = document.createElement("span");
+        fileName.textContent = item.file_name;
+
+        const info = document.createElement("div");
+        info.className = "document-info";
+        info.append(label, fileName);
 
         const open = document.createElement("a");
+        open.className = "button small";
         open.href = urls[index];
         open.target = "_blank";
         open.rel = "noopener";
         open.textContent = "Open";
-        entry.append(open);
+
+        entry.append(info, open);
         list.append(entry);
     });
 }

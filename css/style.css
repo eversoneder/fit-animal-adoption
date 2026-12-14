@@ -321,7 +321,34 @@ form h2 {
 }
 
 .document-list {
-    padding-left: 20px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.document-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.document-info {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.document-info span {
+    color: var(--muted);
+    overflow-wrap: anywhere;
 }
 
 .error {
