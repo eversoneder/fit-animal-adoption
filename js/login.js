@@ -1,10 +1,12 @@
 import { authService } from "./auth.js";
 import { addPasswordToggle, clearErrors, showFieldError, showFormMessage } from "./form.js";
 import { emailPattern } from "./validate.js";
+import { returnPage } from "./redirect.js";
 
 const form = document.getElementById("login-form");
 
 addPasswordToggle(form.elements.password);
+document.getElementById("register-link").search = window.location.search;
 
 function isValid() {
     const fields = form.elements;
@@ -33,7 +35,7 @@ form.addEventListener("submit", async (event) => {
     button.disabled = true;
     try {
         await authService.login(fields.email.value.trim(), fields.password.value);
-        window.location.href = "index.html";
+        window.location.href = returnPage();
     } catch (error) {
         showFormMessage(form, authService.errorMessage(error));
         button.disabled = false;

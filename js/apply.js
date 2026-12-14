@@ -1,6 +1,7 @@
 import { authService } from "./auth.js";
 import { animalService } from "./animals.js";
 import { applicationService } from "./applications.js";
+import { pageWithReturn } from "./redirect.js";
 import { clearErrors, showFieldError, showFormMessage } from "./form.js";
 import { namePattern, emailPattern, phonePattern } from "./validate.js";
 
@@ -128,7 +129,8 @@ function collectAnswers() {
 
 authService.onChange((user) => {
     if (!user) {
-        message.innerHTML = `Please <a href="login.html">log in</a> or <a href="register.html">register</a> to apply.`;
+        message.innerHTML = `Please <a href="${pageWithReturn("login.html")}">log in</a>
+            or <a href="${pageWithReturn("register.html")}">register</a> to apply.`;
         form.hidden = true;
     } else if (user.isStaff) {
         message.textContent = "Staff accounts can't send applications.";
