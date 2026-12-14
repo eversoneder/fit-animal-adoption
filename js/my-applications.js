@@ -1,7 +1,7 @@
 import { authService } from "./auth.js";
 import { applicationService } from "./applications.js";
 import { pageWithReturn } from "./redirect.js";
-import { statusLabel } from "./format.js";
+import { statusLabel, formatDate } from "./format.js";
 
 const message = document.getElementById("applications-message");
 const table = document.getElementById("applications");
@@ -12,7 +12,7 @@ function createRow(application) {
     const row = document.createElement("tr");
     const values = [
         application.animal_name,
-        application.submitted_at.toDate().toLocaleDateString("en-IE"),
+        formatDate(application.submitted_at),
         statusLabel(application.status),
         application.id
     ];
