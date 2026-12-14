@@ -1,9 +1,20 @@
+@font-face {
+    font-family: "Montserrat";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/montserrat-latin.woff2") format("woff2");
+}
+
 :root {
     --text: #222;
     --muted: #666;
     --accent: #b8520a;
     --accent-dark: #8f3f06;
     --header: #fff3d6;
+    --paw: #f0a000;
+    --paw-dark: #d48e00;
+    --gradient: radial-gradient(ellipse at 75% 40%, #ffd36b 0%, #fdb93c 45%, #f59e0b 100%);
     --border: #ddd;
     --background: #f7f7f5;
 }
@@ -17,7 +28,7 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: "Montserrat", Arial, Helvetica, sans-serif;
     line-height: 1.5;
     color: var(--text);
     background: var(--background);
@@ -77,6 +88,7 @@ header {
 }
 
 .menu-toggle {
+    background: var(--paw);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -85,6 +97,10 @@ header {
     height: 44px;
     padding: 0 11px;
     border-radius: 6px;
+}
+
+.menu-toggle:hover {
+    background: var(--paw-dark);
 }
 
 .menu-toggle span {
@@ -178,9 +194,9 @@ main.container {
 footer {
     padding: 16px 0;
     font-size: 0.9rem;
-    color: var(--muted);
-    border-top: 1px solid var(--border);
-    background: #fff;
+    text-align: center;
+    color: #1a1a1a;
+    background: var(--gradient);
 }
 
 footer p {
@@ -725,11 +741,19 @@ form h2 {
     display: block;
     margin-top: auto;
     padding: 10px;
+    font-weight: bold;
     text-align: center;
+    color: #1a1a1a;
+    background: var(--paw);
+}
+
+.animal-card .button:hover {
+    color: #1a1a1a;
+    background: var(--paw-dark);
 }
 
 .hero {
-    background: radial-gradient(ellipse at 75% 40%, #ffd36b 0%, #fdb93c 45%, #f59e0b 100%);
+    background: var(--gradient);
 }
 
 .hero-inner {
@@ -742,7 +766,7 @@ form h2 {
 .hero h1 {
     margin: 0 0 8px;
     font-size: 1.9rem;
-    color: #1a1a1a;
+    color: var(--accent-dark);
     text-wrap: balance;
 }
 
@@ -754,8 +778,8 @@ form h2 {
 .hero-image {
     order: -1;
     justify-self: center;
-    width: 70%;
-    max-width: 260px;
+    width: 100%;
+    max-width: 390px;
     height: auto;
 }
 
@@ -797,7 +821,7 @@ form h2 {
     }
 
     .hero-inner {
-        grid-template-columns: 1fr 340px;
+        grid-template-columns: 1fr 500px;
         align-items: center;
         padding-top: 40px;
         padding-bottom: 40px;
