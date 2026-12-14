@@ -1,6 +1,7 @@
 import { animalService } from "./animals.js";
 import { createCarousel } from "./carousel.js";
 import { openLightbox } from "./lightbox.js";
+import { animalFacts } from "./format.js";
 
 const list = document.getElementById("animal-list");
 const message = document.getElementById("animal-message");
@@ -24,9 +25,7 @@ async function createCard(animal) {
 
     const facts = document.createElement("p");
     facts.className = "facts";
-    facts.textContent = [animal.species, animal.breed, animal.age_group, animal.size]
-        .filter(Boolean)
-        .join(" · ");
+    facts.textContent = animalFacts(animal);
 
     const description = document.createElement("p");
     description.textContent = animal.description;
