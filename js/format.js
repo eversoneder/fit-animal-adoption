@@ -3,3 +3,7 @@ export function animalFacts(animal) {
         .filter(Boolean)
         .join(" · ");
 }
+
+export function statusLabel(status) {
+    return status.charAt(0).toUpperCase() + status.slice(1);
+}

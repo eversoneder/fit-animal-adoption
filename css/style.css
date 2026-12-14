@@ -246,6 +246,12 @@ td {
     text-transform: capitalize;
 }
 
+.reference {
+    font-size: 0.8rem;
+    color: var(--muted);
+    word-break: break-all;
+}
+
 .actions {
     display: flex;
     gap: 8px;
