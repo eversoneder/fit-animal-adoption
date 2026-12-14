@@ -1,4 +1,4 @@
-export function createCarousel(urls, altText) {
+export function createCarousel(urls, altText, { startIndex = 0, onImageClick } = {}) {
     const carousel = document.createElement("div");
     carousel.className = "carousel";
 
@@ -32,6 +32,11 @@ export function createCarousel(urls, altText) {
         carousel.append(counter);
     }
 
-    show(0);
+    if (onImageClick) {
+        image.classList.add("zoomable");
+        image.addEventListener("click", () => onImageClick(current));
+    }
+
+    show(startIndex);
     return carousel;
 }
