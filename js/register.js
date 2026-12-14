@@ -1,9 +1,8 @@
 import { authService } from "./auth.js";
 import { addPasswordToggle, clearErrors, showFieldError, showFormMessage } from "./form.js";
+import { namePattern, emailPattern } from "./validate.js";
 
 const form = document.getElementById("register-form");
-const namePattern = /^[\p{L}' -]{1,50}$/u;
-const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 addPasswordToggle(form.elements.password);
 
