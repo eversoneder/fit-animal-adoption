@@ -37,6 +37,16 @@ service cloud.firestore {
           && application.additional_info.size() <= 1000;
     }
 
+    function validReview() {
+      let before = resource.data;
+      let after = request.resource.data;
+      return after.diff(before).affectedKeys().hasOnly(["status", "staff_note", "updated_at"])
+          && after.status in ["pending", "documents requested", "accepted", "rejected"]
+          && after.updated_at == request.time
+          && (after.status != "documents requested"
+              || (after.staff_note is string && after.staff_note.size() > 0 && after.staff_note.size() <= 500));
+    }
+
     match /users/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null
@@ -47,13 +57,15 @@ service cloud.firestore {
 
     match /applications/{applicationId} {
       allow create: if request.auth != null && validApplication();
-      allow read: if request.auth != null && resource.data.user_id == request.auth.uid;
+      allow read: if request.auth != null && (resource.data.user_id == request.auth.uid || isStaff());
+      allow update: if isStaff() && validReview();
 
       match /documents/{documentId} {
         allow create: if request.auth != null
                       && getAfter(/databases/$(database)/documents/applications/$(applicationId)).data.user_id == request.auth.uid;
         allow read: if request.auth != null
-                    && get(/databases/$(database)/documents/applications/$(applicationId)).data.user_id == request.auth.uid;
+                    && (get(/databases/$(database)/documents/applications/$(applicationId)).data.user_id == request.auth.uid
+                        || isStaff());
       }
     }
 
