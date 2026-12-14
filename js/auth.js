@@ -26,6 +26,7 @@ class AuthService {
             role: "adopter",
             created_at: serverTimestamp()
         });
+        await signOut(auth);
     }
 
     login(email, password) {
