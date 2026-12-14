@@ -9,7 +9,7 @@ const maxPhotos = 5;
 const maxPhotoSize = 5 * 1024 * 1024;
 const animalId = new URLSearchParams(window.location.search).get("id");
 let loaded = false;
-let keptPaths = [];
+let photos = [];
 
 function fillForm(animal) {
     for (const name of ["name", "species", "breed", "age_group", "size", "description", "status"]) {
@@ -17,46 +17,75 @@ function fillForm(animal) {
     }
 }
 
-async function showCurrentPhotos(photoPaths) {
-    const urls = await animalService.getPhotoUrls(photoPaths);
-    const list = document.getElementById("photo-list");
+function createPhotoItem(photo, index) {
+    const item = document.createElement("div");
+    item.className = "photo-item";
 
-    photoPaths.forEach((photoPath, index) => {
-        const item = document.createElement("div");
-        item.className = "photo-item";
+    const image = document.createElement("img");
+    image.src = photo.url;
+    image.alt = `Photo ${index + 1}`;
+    item.append(image);
 
-        const image = document.createElement("img");
-        image.src = urls[index];
-        image.alt = `Photo ${index + 1}`;
-
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "danger small";
-        remove.textContent = "Remove";
-        remove.addEventListener("click", () => {
-            keptPaths = keptPaths.filter((path) => path !== photoPath);
-            item.remove();
-            document.getElementById("current-photos").hidden = keptPaths.length === 0;
+    if (index === 0) {
+        const cover = document.createElement("span");
+        cover.className = "cover-label";
+        cover.textContent = "Cover photo";
+        item.append(cover);
+    } else {
+        const makeCover = document.createElement("button");
+        makeCover.type = "button";
+        makeCover.className = "secondary small";
+        makeCover.textContent = "Make cover";
+        makeCover.addEventListener("click", () => {
+            photos.unshift(...photos.splice(index, 1));
+            showPhotos();
         });
+        item.append(makeCover);
+    }
 
-        item.append(image, remove);
-        list.append(item);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "danger small";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+        photos.splice(index, 1);
+        showPhotos();
     });
-    document.getElementById("current-photos").hidden = photoPaths.length === 0;
+    item.append(remove);
+    return item;
 }
+
+function showPhotos() {
+    document.getElementById("photo-list").replaceChildren(...photos.map(createPhotoItem));
+    document.getElementById("current-photos").hidden = photos.length === 0;
+}
+
+form.elements.photos.addEventListener("change", (event) => {
+    const input = event.target;
+    const chosen = [...input.files];
+    input.value = "";
+
+    if (chosen.some((file) => !["image/jpeg", "image/png"].includes(file.type) || file.size > maxPhotoSize)) {
+        showFieldError(input, "Each photo must be a JPG or PNG under 5 MB.");
+    } else if (photos.length + chosen.length > maxPhotos) {
+        showFieldError(input, "An animal can have up to 5 photos in total.");
+    } else {
+        photos.push(...chosen.map((file) => ({ file, url: URL.createObjectURL(file) })));
+        showPhotos();
+    }
+});
 
 async function startEditing() {
     document.getElementById("form-title").textContent = "Edit an animal";
     document.getElementById("save-button").textContent = "Save changes";
-    form.querySelector('label[for="photos"]').textContent =
-        "Add photos (optional, up to 5 photos in total)";
 
     try {
         const animal = await animalService.getById(animalId);
         if (animal) {
             fillForm(animal);
-            keptPaths = [...animal.photo_paths];
-            await showCurrentPhotos(keptPaths);
+            const urls = await animalService.getPhotoUrls(animal.photo_paths);
+            photos = animal.photo_paths.map((path, index) => ({ path, url: urls[index] }));
+            showPhotos();
         } else {
             form.hidden = true;
             accessMessage.textContent = "This animal wasn't found.";
@@ -87,15 +116,6 @@ function isValid() {
             valid = false;
         }
     }
-
-    const photos = [...fields.photos.files];
-    if (keptPaths.length + photos.length > maxPhotos) {
-        showFieldError(fields.photos, "An animal can have up to 5 photos in total.");
-        valid = false;
-    } else if (photos.some((photo) => !["image/jpeg", "image/png"].includes(photo.type) || photo.size > maxPhotoSize)) {
-        showFieldError(fields.photos, "Each photo must be a JPG or PNG under 5 MB.");
-        valid = false;
-    }
     return valid;
 }
 
@@ -121,10 +141,9 @@ form.addEventListener("submit", async (event) => {
             description: fields.description.value.trim(),
             status: fields.status.value
         };
-        const photos = [...fields.photos.files];
 
         if (animalId) {
-            await animalService.update(animalId, animal, keptPaths, photos);
+            await animalService.update(animalId, animal, photos);
         } else {
             await animalService.add(animal, photos);
         }
