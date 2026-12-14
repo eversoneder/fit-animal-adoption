@@ -250,6 +250,19 @@ td {
     text-transform: capitalize;
 }
 
+.request-card {
+    max-width: 480px;
+    margin-bottom: 16px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.request-card p:first-child {
+    margin-top: 0;
+}
+
 .reference {
     font-size: 0.8rem;
     color: var(--muted);

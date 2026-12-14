@@ -1,12 +1,19 @@
 import { authService } from "./auth.js";
 import { applicationService } from "./applications.js";
 import { pageWithReturn } from "./redirect.js";
+import { clearErrors, showFieldError, showFormMessage } from "./form.js";
 import { statusLabel, formatDate } from "./format.js";
 
 const message = document.getElementById("applications-message");
 const table = document.getElementById("applications");
 const rows = document.getElementById("application-rows");
+const requests = document.getElementById("requests");
+const requestList = document.getElementById("request-list");
+const allowedTypes = ["image/jpeg", "image/png", "application/pdf"];
+const maxFiles = 5;
+const maxFileSize = 5 * 1024 * 1024;
 let loaded = false;
+let currentUser = null;
 
 function createRow(application) {
     const row = document.createElement("tr");
@@ -25,13 +32,70 @@ function createRow(application) {
     return row;
 }
 
-async function showApplications(user) {
+function createRequest(application) {
+    const card = document.createElement("div");
+    card.className = "request-card";
+
+    const note = document.createElement("p");
+    const animal = document.createElement("strong");
+    animal.textContent = application.animal_name;
+    note.append(animal, `: ${application.staff_note}`);
+
+    const label = document.createElement("label");
+    label.textContent = "Upload the extra documents (JPG, PNG or PDF, up to 5 MB each)";
+
+    const input = document.createElement("input");
+    input.type = "file";
+    input.multiple = true;
+    input.accept = "image/jpeg,image/png,application/pdf";
+
+    const message = document.createElement("p");
+    message.className = "form-message";
+    message.setAttribute("role", "alert");
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Send documents";
+    button.addEventListener("click", () => sendDocuments(application, card, input, button));
+
+    card.append(note, label, input, message, button);
+    return card;
+}
+
+async function sendDocuments(application, card, input, button) {
+    clearErrors(card);
+    const files = [...input.files];
+
+    if (files.length === 0) {
+        showFieldError(input, "Choose at least one file.");
+    } else if (files.length > maxFiles) {
+        showFieldError(input, "Choose up to 5 files.");
+    } else if (files.some((file) => !allowedTypes.includes(file.type) || file.size > maxFileSize)) {
+        showFieldError(input, "Each file must be a JPG, PNG or PDF under 5 MB.");
+    } else {
+        button.disabled = true;
+        try {
+            await applicationService.addDocuments(currentUser.uid, application.id, files);
+            await showApplications();
+            message.textContent = "Thank you, your documents were sent.";
+        } catch (error) {
+            showFormMessage(card, "The upload didn't finish. Check your connection and try again.");
+            button.disabled = false;
+        }
+    }
+}
+
+async function showApplications() {
     message.textContent = "Loading your applications...";
     try {
-        const applications = await applicationService.getMine(user.uid);
+        const applications = await applicationService.getMine(currentUser.uid);
+        const needDocuments = applications.filter((item) => item.status === "documents requested");
+
         message.textContent = applications.length === 0 ? "You haven't applied for an animal yet." : "";
         table.hidden = applications.length === 0;
-        rows.append(...applications.map(createRow));
+        requests.hidden = needDocuments.length === 0;
+        rows.replaceChildren(...applications.map(createRow));
+        requestList.replaceChildren(...needDocuments.map(createRequest));
     } catch (error) {
         message.textContent = "Your applications couldn't be loaded, please try again.";
     }
@@ -45,6 +109,7 @@ authService.onChange((user) => {
         message.textContent = "Staff accounts don't have applications.";
     } else if (!loaded) {
         loaded = true;
-        showApplications(user);
+        currentUser = user;
+        showApplications();
     }
 });
