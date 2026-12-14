@@ -23,12 +23,20 @@ export function confirmDialog(message, yesLabel, noLabel) {
         dialog.append(text, actions);
         document.body.append(dialog);
 
-        yes.addEventListener("click", () => dialog.close("yes"));
-        no.addEventListener("click", () => dialog.close("no"));
-        dialog.addEventListener("close", () => {
+        let answered = false;
+        function answer(value) {
+            if (answered) {
+                return;
+            }
+            answered = true;
+            dialog.close();
             dialog.remove();
-            resolve(dialog.returnValue === "yes");
-        });
+            resolve(value);
+        }
+
+        yes.addEventListener("click", () => answer(true));
+        no.addEventListener("click", () => answer(false));
+        dialog.addEventListener("close", () => answer(false));
 
         dialog.showModal();
     });
