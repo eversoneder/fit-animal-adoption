@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply to adopt - Animal adoption agency</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header id="site-header"></header>
+
+    <main class="container">
+        <h1 id="apply-title">Apply to adopt</h1>
+        <p id="apply-message"></p>
+
+        <form id="apply-form" novalidate hidden>
+            <h2>Your details</h2>
+            <label for="first_name">First name</label>
+            <input type="text" id="first_name" name="first_name" maxlength="50" autocomplete="given-name">
+
+            <label for="last_name">Last name</label>
+            <input type="text" id="last_name" name="last_name" maxlength="50" autocomplete="family-name">
+
+            <label for="mobile">Mobile number</label>
+            <input type="tel" id="mobile" name="mobile" maxlength="20" autocomplete="tel">
+
+            <label for="landline">Landline (optional)</label>
+            <input type="tel" id="landline" name="landline" maxlength="20">
+
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" autocomplete="email">
+
+            <label for="home_address">Home address</label>
+            <textarea id="home_address" name="home_address" rows="3" maxlength="300" autocomplete="street-address"></textarea>
+
+            <h2>Where you live</h2>
+            <label for="residence_type">What kind of home do you live in?</label>
+            <select id="residence_type" name="residence_type">
+                <option value="">Choose one</option>
+                <option>House</option>
+                <option>Apartment</option>
+                <option>Other</option>
+            </select>
+
+            <label for="own_or_rent">Do you own or rent your home?</label>
+            <select id="own_or_rent" name="own_or_rent">
+                <option value="">Choose one</option>
+                <option>Own</option>
+                <option>Rent</option>
+            </select>
+
+            <div id="landlord-field" hidden>
+                <label for="landlord_permission">Does your landlord allow pets?</label>
+                <select id="landlord_permission" name="landlord_permission">
+                    <option value="">Choose one</option>
+                    <option>Yes</option>
+                    <option>No</option>
+                </select>
+            </div>
+
+            <label for="has_yard">Do you have a fenced yard or outdoor space?</label>
+            <select id="has_yard" name="has_yard">
+                <option value="">Choose one</option>
+                <option>Yes</option>
+                <option>No</option>
+            </select>
+
+            <h2>Pets and lifestyle</h2>
+            <label for="had_pets_before">Have you owned pets before?</label>
+            <select id="had_pets_before" name="had_pets_before">
+                <option value="">Choose one</option>
+                <option>Yes</option>
+                <option>No</option>
+            </select>
+
+            <div id="previous-pets-field" hidden>
+                <label for="previous_pets_details">Tell us about your previous pets</label>
+                <textarea id="previous_pets_details" name="previous_pets_details" rows="3" maxlength="500"></textarea>
+            </div>
+
+            <label for="hours_alone">How many hours a day would the animal be alone?</label>
+            <select id="hours_alone" name="hours_alone">
+                <option value="">Choose one</option>
+                <option>0 to 4 hours</option>
+                <option>4 to 8 hours</option>
+                <option>8+ hours</option>
+            </select>
+
+            <label for="activity_level">How active are you?</label>
+            <select id="activity_level" name="activity_level">
+                <option value="">Choose one</option>
+                <option>Sedentary</option>
+                <option>Moderately active</option>
+                <option>Very active</option>
+            </select>
+
+            <label for="committed_to_care">Are you committed to vet care, grooming and training?</label>
+            <select id="committed_to_care" name="committed_to_care">
+                <option value="">Choose one</option>
+                <option>Yes</option>
+                <option>No</option>
+            </select>
+
+            <h2>About you</h2>
+            <label for="motivation">Why do you want to adopt this animal?</label>
+            <textarea id="motivation" name="motivation" rows="5" maxlength="1000"></textarea>
+
+            <label for="additional_info">Anything else you would like to add (optional)</label>
+            <textarea id="additional_info" name="additional_info" rows="3" maxlength="1000"></textarea>
+
+            <h2>Documents</h2>
+            <label for="id_file">Photo ID (JPG, PNG or PDF, up to 5 MB)</label>
+            <input type="file" id="id_file" name="id_file" accept="image/jpeg,image/png,application/pdf">
+
+            <label for="address_file">Proof of address (JPG, PNG or PDF, up to 5 MB)</label>
+            <input type="file" id="address_file" name="address_file" accept="image/jpeg,image/png,application/pdf">
+
+            <p id="upload-progress" class="progress" role="status"></p>
+            <p class="form-message" role="alert"></p>
+            <button type="submit" id="send-button">Send application</button>
+        </form>
+
+        <section id="confirmation" hidden>
+            <p>Your application was sent. Your reference number is <strong id="reference"></strong>.</p>
+            <p><a href="index.html">Back to the animals</a></p>
+        </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="js/apply.js"></script>
+</body>
+</html>
