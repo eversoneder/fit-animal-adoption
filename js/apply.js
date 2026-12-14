@@ -152,7 +152,8 @@ form.addEventListener("submit", async (event) => {
     const fields = form.elements;
     const button = document.getElementById("send-button");
     button.disabled = true;
-    showFormMessage(form, "Sending your application...");
+    const progress = document.getElementById("upload-progress");
+    progress.textContent = "Sending your application...";
     try {
         const reference = await applicationService.submit(
             currentUser.uid,
@@ -162,12 +163,13 @@ form.addEventListener("submit", async (event) => {
                 { docType: "id", file: fields.id_file.files[0] },
                 { docType: "proof_of_address", file: fields.address_file.files[0] }
             ],
-            (percent) => showFormMessage(form, `Uploading your documents... ${percent}%`)
+            (percent) => { progress.textContent = `Uploading your documents... ${percent}%`; }
         );
         form.hidden = true;
         document.getElementById("reference").textContent = reference;
         document.getElementById("confirmation").hidden = false;
     } catch (error) {
+        progress.textContent = "";
         showFormMessage(form, "Your application wasn't sent. Nothing has been saved, please try again.");
         button.disabled = false;
     }

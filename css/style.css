@@ -287,6 +287,15 @@ form h2 {
     color: #b00020;
 }
 
+.progress {
+    margin: 0 0 16px;
+    color: var(--muted);
+}
+
+.progress:empty {
+    display: none;
+}
+
 .form-message {
     min-height: 1.5em;
     margin-bottom: 16px;
