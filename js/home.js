@@ -5,6 +5,58 @@ import { animalFacts } from "./format.js";
 
 const list = document.getElementById("animal-list");
 const message = document.getElementById("animal-message");
+const form = document.getElementById("search-form");
+let entries = [];
+
+function fillSelect(select, values, anyLabel) {
+    const sorted = [...new Set(values.filter(Boolean))].sort();
+    select.replaceChildren(new Option(anyLabel, ""), ...sorted.map((value) => new Option(value, value)));
+}
+
+function fillBreeds() {
+    const species = form.elements.species.value;
+    const breeds = entries
+        .filter((entry) => !species || entry.animal.species === species)
+        .map((entry) => entry.animal.breed);
+    fillSelect(form.elements.breed, breeds, "Any breed");
+}
+
+function applyFilters() {
+    const { species, breed, age_group } = form.elements;
+    let shown = 0;
+    for (const { animal, card } of entries) {
+        const match = (!species.value || animal.species === species.value)
+            && (!breed.value || animal.breed === breed.value)
+            && (!age_group.value || animal.age_group === age_group.value);
+        card.hidden = !match;
+        if (match) {
+            shown++;
+        }
+    }
+    message.textContent = shown === 0 ? "No animals match these filters." : "";
+}
+
+function setupFilters() {
+    fillSelect(form.elements.species, entries.map((entry) => entry.animal.species), "Any type");
+    fillSelect(form.elements.age_group, entries.map((entry) => entry.animal.age_group), "Any age");
+    fillBreeds();
+    form.hidden = false;
+}
+
+form.elements.species.addEventListener("change", () => {
+    fillBreeds();
+    applyFilters();
+});
+form.addEventListener("change", applyFilters);
+form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    applyFilters();
+});
+document.getElementById("clear-filters").addEventListener("click", () => {
+    form.reset();
+    fillBreeds();
+    applyFilters();
+});
 
 async function createCard(animal) {
     const card = document.createElement("article");
@@ -50,7 +102,9 @@ async function showAnimals() {
         }
         message.textContent = "";
         const cards = await Promise.all(animals.map(createCard));
+        entries = animals.map((animal, index) => ({ animal, card: cards[index] }));
         list.append(...cards);
+        setupFilters();
     } catch (error) {
         message.textContent = "The animals couldn't be loaded, please try again.";
     }
