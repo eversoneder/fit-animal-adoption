@@ -27,6 +27,7 @@ index.html is the home page, login.html and register.html are the account pages 
 - auth.js has the AuthService class (register, log in, log out, role lookup)
 - animals.js has the AnimalService class (list, add, edit and delete animals, with up to 5 photos each)
 - carousel.js builds the photo slider used on the animal cards
+- lightbox.js opens a photo full screen with the same left and right arrows
 - confirm.js has the yes/no pop-up used before something is thrown away
 - home.js shows the animal cards on the home page
 - manage-animals.js lists every animal for staff, with edit and delete
