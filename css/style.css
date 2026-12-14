@@ -365,6 +365,11 @@ form h2 {
     border-radius: 4px;
 }
 
+.request-dates {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
 .request-history p {
     margin: 4px 0 0;
     white-space: pre-line;
