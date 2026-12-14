@@ -6,8 +6,8 @@ function renderNav(user) {
 
     if (!user) {
         nav.insertAdjacentHTML("beforeend", `
-            <a href="login.html">Log in</a>
-            <a href="register.html">Register</a>`);
+            <a class="nav-register" href="register.html">Register</a>
+            <a class="nav-login" href="login.html">Log in</a>`);
         return;
     }
 
@@ -16,6 +16,7 @@ function renderNav(user) {
 
     const logout = document.createElement("a");
     logout.href = "#";
+    logout.className = "nav-login";
     logout.textContent = "Log out";
     logout.addEventListener("click", async (event) => {
         event.preventDefault();
@@ -40,8 +41,17 @@ export function renderLayout() {
                 <img src="img/paw-orange.png" alt="" width="40" height="40">
                 <span>Animal<br>Adoption<br>Agency</span>
             </a>
+            <button type="button" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+                <span></span><span></span><span></span>
+            </button>
             <nav id="site-nav"></nav>
         </div>`;
+
+    const toggle = document.querySelector(".menu-toggle");
+    toggle.addEventListener("click", () => {
+        const open = document.getElementById("site-header").classList.toggle("open");
+        toggle.setAttribute("aria-expanded", open);
+    });
 
     document.getElementById("site-footer").innerHTML = `
         <div class="container">
