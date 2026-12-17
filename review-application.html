@@ -27,10 +27,11 @@
             <h2>Set status</h2>
             <form id="status-form" novalidate>
                 <div id="status-fields">
-                    <label for="staff_note">Note to the adopter (needed when requesting documents)</label>
+                    <label for="staff_note">Message to the adopter (needed to request documents or reject)</label>
                     <textarea id="staff_note" name="staff_note" rows="4" maxlength="500"></textarea>
                 </div>
                 <p id="decision-text" hidden></p>
+                <p id="decision-note" hidden></p>
 
                 <p id="status-result" class="progress" role="status"></p>
                 <p class="form-message" role="alert"></p>

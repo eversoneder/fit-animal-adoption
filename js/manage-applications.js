@@ -26,6 +26,13 @@ function createRow(application) {
         row.append(cell);
     }
 
+    if (application.new_documents) {
+        const badge = document.createElement("span");
+        badge.className = "new-badge";
+        badge.textContent = "New documents";
+        row.lastChild.append(" ", badge);
+    }
+
     const view = document.createElement("a");
     view.className = "button secondary small";
     view.href = `review-application.html?id=${application.id}`;

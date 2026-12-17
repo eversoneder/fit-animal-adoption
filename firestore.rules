@@ -53,8 +53,17 @@ service cloud.firestore {
       return before.user_id == request.auth.uid
           && before.status == "documents requested"
           && after.status == "pending"
-          && after.diff(before).affectedKeys().hasOnly(["status", "updated_at"])
+          && after.diff(before).affectedKeys().hasOnly(["status", "updated_at", "new_documents"])
+          && after.new_documents == true
           && after.updated_at == request.time;
+    }
+
+    function validSeen() {
+      let before = resource.data;
+      let after = request.resource.data;
+      return before.get("new_documents", false) == true
+          && after.diff(before).affectedKeys().hasOnly(["new_documents"])
+          && after.new_documents == false;
     }
 
     function validNote(note) {
@@ -95,7 +104,7 @@ service cloud.firestore {
     match /applications/{applicationId} {
       allow create: if request.auth != null && validApplication();
       allow read: if request.auth != null && (resource.data.user_id == request.auth.uid || isStaff());
-      allow update: if request.auth != null && ((isStaff() && validReview()) || validResubmit());
+      allow update: if request.auth != null && ((isStaff() && (validReview() || validSeen())) || validResubmit());
 
       match /documents/{documentId} {
         allow create: if request.auth != null

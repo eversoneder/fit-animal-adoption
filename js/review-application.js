@@ -2,7 +2,7 @@ import { authService } from "./auth.js";
 import { applicationService } from "./applications.js";
 import { confirmDialog } from "./confirm.js";
 import { clearErrors, showFieldError, showFormMessage } from "./form.js";
-import { statusLabel, formatDate } from "./format.js";
+import { statusLabel, formatDate, formatDateTime } from "./format.js";
 
 const applicationId = new URLSearchParams(window.location.search).get("id");
 const review = document.getElementById("review");
@@ -79,7 +79,7 @@ async function showDocuments(application) {
         fileName.textContent = item.file_name;
 
         const sent = document.createElement("span");
-        sent.textContent = `Sent ${formatDate(item.uploaded_at)}`;
+        sent.textContent = `Sent ${formatDateTime(item.uploaded_at)}`;
 
         const info = document.createElement("div");
         info.className = "document-info";
@@ -88,8 +88,10 @@ async function showDocuments(application) {
         const request = requests.find((entry) => entry.id === item.request_id);
         if (request) {
             const reason = document.createElement("span");
-            reason.textContent = `Asked for on ${formatDate(request.requested_at)}: ${request.note}`;
+            reason.textContent = `Asked for on ${formatDateTime(request.requested_at)}: ${request.note}`;
             info.append(reason);
+            label.append(" ", createRequestNumber(requests.indexOf(request) + 1));
+            entry.classList.add("answers-request");
         }
 
         const open = document.createElement("a");
@@ -104,6 +106,13 @@ async function showDocuments(application) {
     });
 }
 
+function createRequestNumber(number) {
+    const badge = document.createElement("span");
+    badge.className = "request-number";
+    badge.textContent = `Request ${number}`;
+    return badge;
+}
+
 const requestLabels = {
     open: "Waiting for documents",
     answered: "Documents sent",
@@ -111,21 +120,24 @@ const requestLabels = {
 };
 
 function requestDates(request) {
-    const dates = [`Requested ${formatDate(request.requested_at)}`];
+    const dates = [`Requested ${formatDateTime(request.requested_at)}`];
     if (request.status === "answered" && request.answered_at) {
-        dates.push(`sent ${formatDate(request.answered_at)}`);
+        dates.push(`sent ${formatDateTime(request.answered_at)}`);
     }
     if (request.status === "cancelled") {
-        dates.push(`cancelled ${formatDate(request.updated_at)}`);
+        dates.push(`cancelled ${formatDateTime(request.updated_at)}`);
     }
     return dates.join(", ");
 }
 
-function createRequestItem(request) {
+function createRequestItem(request, index) {
     const entry = document.createElement("li");
+    if (request.status === "answered") {
+        entry.className = "answered";
+    }
 
     const heading = document.createElement("strong");
-    heading.textContent = requestLabels[request.status];
+    heading.append(createRequestNumber(index + 1), ` ${requestLabels[request.status]}`);
 
     const dates = document.createElement("div");
     dates.className = "request-dates";
@@ -198,7 +210,6 @@ async function saveEdit(request, field, message) {
     try {
         await applicationService.editRequest(currentApplication, request, note);
         currentApplication.staff_note = note;
-        statusForm.elements.staff_note.value = note;
         await showRequests();
         document.getElementById("status-result").textContent = "The request was updated.";
     } catch (error) {
@@ -238,14 +249,19 @@ async function showRequests() {
 function showDecision() {
     const status = currentApplication.status;
     const decided = status === "accepted" || status === "rejected";
-    document.getElementById("status-fields").hidden = decided;
+    document.getElementById("status-fields").hidden = status === "rejected";
     document.getElementById("status-buttons").hidden = decided;
     document.getElementById("decision-buttons").hidden = !decided;
     document.getElementById("free-button").hidden = status !== "accepted";
 
     const text = document.getElementById("decision-text");
     text.hidden = !decided;
-    text.textContent = `This application was ${status}.`;
+    text.textContent = `This application was ${status} on ${formatDateTime(currentApplication.updated_at)}.`;
+
+    const note = document.getElementById("decision-note");
+    note.hidden = !decided || !currentApplication.staff_note;
+    note.textContent = `Message to the adopter: ${currentApplication.staff_note}`;
+    statusForm.elements.staff_note.value = "";
 }
 
 function showSummary() {
@@ -260,7 +276,7 @@ const changes = {
         yes: "Yes, accept"
     },
     rejected: {
-        question: "Reject this application? The adopter will see it as rejected.",
+        question: "Reject this application? The adopter will see it as rejected, with your message.",
         yes: "Yes, reject"
     }
 };
@@ -270,8 +286,8 @@ async function changeStatus(status) {
     document.getElementById("status-result").textContent = "";
     const note = statusForm.elements.staff_note.value.trim();
 
-    if (status === "documents requested" && note === "") {
-        showFieldError(statusForm.elements.staff_note, "Add a note for the adopter.");
+    if ((status === "documents requested" || status === "rejected") && note === "") {
+        showFieldError(statusForm.elements.staff_note, "Add a message for the adopter.");
         return;
     }
     if (status === "documents requested" && requests.some((item) => item.status === "open")) {
@@ -289,9 +305,8 @@ async function applyStatus(status, note, confirmation) {
     const wasAccepted = currentApplication.status === "accepted";
     try {
         const released = await applicationService.setStatus(currentApplication, status, note);
-        currentApplication.status = status;
-        currentApplication.staff_note = note;
-        statusForm.elements.staff_note.value = note;
+        currentApplication = await applicationService.getById(currentApplication.id);
+        statusForm.elements.staff_note.value = "";
         showSummary();
         showDecision();
         await showRequests();
@@ -318,8 +333,13 @@ async function reopen() {
 async function rejectAndFree() {
     clearErrors(statusForm);
     document.getElementById("status-result").textContent = "";
-    await applyStatus("rejected", "", {
-        question: "Reject this application? The adopter will see it as rejected and the animal is available on the website again.",
+    const note = statusForm.elements.staff_note.value.trim();
+    if (note === "") {
+        showFieldError(statusForm.elements.staff_note, "Add a message for the adopter.");
+        return;
+    }
+    await applyStatus("rejected", note, {
+        question: "Reject this application? The adopter will see it as rejected with your message, and the animal is available on the website again.",
         yes: "Yes, reject"
     });
 }
@@ -333,7 +353,6 @@ async function showApplication() {
         }
 
         currentApplication = application;
-        statusForm.elements.staff_note.value = application.staff_note || "";
         document.getElementById("review-title").textContent =
             `${application.first_name} ${application.last_name} applying for ${application.animal_name}`;
         showSummary();
@@ -342,6 +361,9 @@ async function showApplication() {
         await showRequests();
         await showDocuments(application);
         review.hidden = false;
+        if (application.new_documents) {
+            applicationService.markSeen(application.id).catch(() => {});
+        }
     } catch (error) {
         accessMessage.textContent = "The application couldn't be loaded, please try again.";
     }

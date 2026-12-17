@@ -305,6 +305,118 @@ button:disabled {
     background: #8a0019;
 }
 
+.decision-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 16px;
+    overflow: hidden;
+    border: 1px solid;
+    border-radius: 8px;
+}
+
+.decision-card.accepted {
+    background: #e8f5e9;
+    border-color: #2e7d32;
+}
+
+.decision-card.rejected {
+    background: #fdecea;
+    border-color: #e5a29b;
+}
+
+.decision-card h3 {
+    margin: 0 0 4px;
+}
+
+.decision-card p {
+    margin: 0 0 8px;
+}
+
+.decision-picture {
+    position: relative;
+    flex: none;
+}
+
+.decision-picture svg {
+    display: block;
+    width: 56px;
+    height: 56px;
+}
+
+.sad-badge {
+    position: absolute;
+    right: -10px;
+    bottom: -10px;
+}
+
+.sad-badge svg {
+    width: 40px;
+    height: 40px;
+}
+
+.new-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    background: #d62828;
+    border-radius: 10px;
+}
+
+.decision-picture img {
+    display: block;
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.confetti {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.confetti-piece {
+    position: absolute;
+    top: -20px;
+    opacity: 0;
+    animation: confetti-fall 3.5s ease-in forwards;
+}
+
+@keyframes confetti-fall {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0);
+    }
+
+    85% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(var(--drift), 320px) rotate(var(--spin));
+    }
+}
+
+@media (max-width: 499px) {
+    .decision-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .decision-picture img {
+        width: 100%;
+        height: 160px;
+    }
+}
+
 .form-actions[hidden] {
     display: none;
 }
@@ -443,6 +555,24 @@ td {
     margin-top: 0;
 }
 
+.request-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.request-head img {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.request-head p {
+    margin: 0;
+}
+
 .reference {
     font-size: 0.8rem;
     color: var(--muted);
@@ -564,6 +694,26 @@ form h2 {
 .request-history p {
     margin: 4px 0 0;
     white-space: pre-line;
+}
+
+.request-number {
+    display: inline-block;
+    padding: 1px 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    background: #2f6fa8;
+    border-radius: 10px;
+}
+
+.document-info .request-number {
+    color: #fff;
+}
+
+.request-history li.answered,
+.document-list li.answers-request {
+    background: #eaf3fb;
+    border-color: #9cc3e4;
 }
 
 .request-history .actions {
@@ -801,10 +951,10 @@ form h2 {
 .hero-image {
     order: -1;
     justify-self: center;
-    width: 125%;
-    max-width: 488px;
+    width: 119%;
+    max-width: 464px;
     height: auto;
-    margin-block: -12.5%;
+    margin-block: -9.5%;
     pointer-events: none;
 }
 
@@ -867,7 +1017,8 @@ form h2 {
 
 @media (min-width: 900px) {
     .hero-image {
-        width: 125%;
-        margin-block: -12.5%;
+        width: 119%;
+        margin-block: -9.5%;
+        margin-right: -30px;
     }
 }
