@@ -56,4 +56,4 @@ The live site is on Firebase Hosting at https://fit-animal-adoption.web.app. fir
 
 ## Status
 
-Page layout, Firebase set-up, the register and log in pages, the animal list and staff add, edit and delete for animals, the adoption form with document upload and the staff review of applications are in so far. Each request for more documents is kept in a list under the application, so staff can see how many were made and can edit or cancel one that is still open.
+Page layout, Firebase set-up, the register and log in pages, the animal list and staff add, edit and delete for animals, the adoption form with document upload and the staff review of applications are in so far. Each request for more documents is kept in a list under the application, so staff can see how many were made and can edit or cancel one that is still open. Once an application is accepted or rejected the status buttons are replaced by Reopen application, plus Reject and free the animal for an accepted one, which puts the animal back on the website.
