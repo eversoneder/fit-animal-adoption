@@ -90,6 +90,7 @@ async function showDocuments(application) {
             const reason = document.createElement("span");
             reason.textContent = `Asked for on ${formatDateTime(request.requested_at)}: ${request.note}`;
             info.append(reason);
+            label.append(" ", createRequestNumber(requests.indexOf(request) + 1));
             entry.classList.add("answers-request");
         }
 
@@ -103,6 +104,13 @@ async function showDocuments(application) {
         entry.append(info, open);
         list.append(entry);
     });
+}
+
+function createRequestNumber(number) {
+    const badge = document.createElement("span");
+    badge.className = "request-number";
+    badge.textContent = `Request ${number}`;
+    return badge;
 }
 
 const requestLabels = {
@@ -122,14 +130,14 @@ function requestDates(request) {
     return dates.join(", ");
 }
 
-function createRequestItem(request) {
+function createRequestItem(request, index) {
     const entry = document.createElement("li");
     if (request.status === "answered") {
         entry.className = "answered";
     }
 
     const heading = document.createElement("strong");
-    heading.textContent = requestLabels[request.status];
+    heading.append(createRequestNumber(index + 1), ` ${requestLabels[request.status]}`);
 
     const dates = document.createElement("div");
     dates.className = "request-dates";
