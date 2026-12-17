@@ -52,6 +52,8 @@ The Firebase web app config lives in js/firebase.js. Email and password sign-in 
 
 Staff accounts are made by hand: add the user under Authentication, then add a document in the users collection with the same ID and role set to "staff". Everyone who registers on the site is an adopter.
 
+The live site is on Firebase Hosting at https://fit-animal-adoption.web.app. firebase.json serves the project folder and leaves out the rules files, README and .git. To publish changes run `firebase deploy --only hosting` (needs the Firebase CLI and a login).
+
 ## Status
 
 Page layout, Firebase set-up, the register and log in pages, the animal list and staff add, edit and delete for animals, the adoption form with document upload and the staff review of applications are in so far. Each request for more documents is kept in a list under the application, so staff can see how many were made and can edit or cancel one that is still open.
