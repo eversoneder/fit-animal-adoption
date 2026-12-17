@@ -772,6 +772,7 @@ form h2 {
 
 .hero {
     background: var(--gradient);
+    overflow: hidden;
 }
 
 .hero-inner {
@@ -796,9 +797,11 @@ form h2 {
 .hero-image {
     order: -1;
     justify-self: center;
-    width: 100%;
-    max-width: 390px;
+    width: 125%;
+    max-width: 488px;
     height: auto;
+    margin-block: -12.5%;
+    pointer-events: none;
 }
 
 .search-card {
@@ -851,7 +854,16 @@ form h2 {
 
     .hero-image {
         order: 0;
+        justify-self: end;
         width: 100%;
         max-width: none;
+        margin-block: 0;
+    }
+}
+
+@media (min-width: 900px) {
+    .hero-image {
+        width: 125%;
+        margin-block: -12.5%;
     }
 }
