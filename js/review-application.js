@@ -217,6 +217,7 @@ async function cancelRequest(request) {
         currentApplication.staff_note = "";
         statusForm.elements.staff_note.value = "";
         showSummary();
+        showDecision();
         await showRequests();
         document.getElementById("status-result").textContent = "The request was cancelled.";
     } catch (error) {
@@ -232,6 +233,19 @@ async function showRequests() {
         requests.length === 0 ? "Document requests" : `Document requests (${requests.length})`;
     document.getElementById("requests-empty").hidden = requests.length > 0;
     list.replaceChildren(...requests.map(createRequestItem));
+}
+
+function showDecision() {
+    const status = currentApplication.status;
+    const decided = status === "accepted" || status === "rejected";
+    document.getElementById("status-fields").hidden = decided;
+    document.getElementById("status-buttons").hidden = decided;
+    document.getElementById("decision-buttons").hidden = !decided;
+    document.getElementById("free-button").hidden = status !== "accepted";
+
+    const text = document.getElementById("decision-text");
+    text.hidden = !decided;
+    text.textContent = `This application was ${status}.`;
 }
 
 function showSummary() {
@@ -264,20 +278,50 @@ async function changeStatus(status) {
         showFormMessage(statusForm, "A request is already open. Edit or cancel it first.");
         return;
     }
-    if (changes[status] && !await confirmDialog(changes[status].question, changes[status].yes, "No, go back")) {
+    await applyStatus(status, note, changes[status]);
+}
+
+async function applyStatus(status, note, confirmation) {
+    if (confirmation && !await confirmDialog(confirmation.question, confirmation.yes, "No, go back")) {
         return;
     }
 
+    const wasAccepted = currentApplication.status === "accepted";
     try {
-        await applicationService.setStatus(currentApplication, status, note);
+        const released = await applicationService.setStatus(currentApplication, status, note);
         currentApplication.status = status;
         currentApplication.staff_note = note;
+        statusForm.elements.staff_note.value = note;
         showSummary();
+        showDecision();
         await showRequests();
-        document.getElementById("status-result").textContent = `Status changed to ${statusLabel(status).toLowerCase()}.`;
+
+        let result = `Status changed to ${statusLabel(status).toLowerCase()}.`;
+        if (wasAccepted) {
+            result += released ? " The animal is available on the website again." : " The animal's status wasn't changed.";
+        }
+        document.getElementById("status-result").textContent = result;
     } catch (error) {
         showFormMessage(statusForm, "The status wasn't changed, check your connection and try again.");
     }
+}
+
+async function reopen() {
+    clearErrors(statusForm);
+    document.getElementById("status-result").textContent = "";
+    const question = currentApplication.status === "accepted"
+        ? "Reopen this application? It goes back to pending and the animal is available on the website again."
+        : "Reopen this application? It goes back to pending.";
+    await applyStatus("pending", "", { question: question, yes: "Yes, reopen" });
+}
+
+async function rejectAndFree() {
+    clearErrors(statusForm);
+    document.getElementById("status-result").textContent = "";
+    await applyStatus("rejected", "", {
+        question: "Reject this application? The adopter will see it as rejected and the animal is available on the website again.",
+        yes: "Yes, reject"
+    });
 }
 
 async function showApplication() {
@@ -293,6 +337,7 @@ async function showApplication() {
         document.getElementById("review-title").textContent =
             `${application.first_name} ${application.last_name} applying for ${application.animal_name}`;
         showSummary();
+        showDecision();
         showAnswers(application);
         await showRequests();
         await showDocuments(application);
@@ -317,3 +362,5 @@ authService.onChange((user) => {
 document.getElementById("accept-button").addEventListener("click", () => changeStatus("accepted"));
 document.getElementById("reject-button").addEventListener("click", () => changeStatus("rejected"));
 document.getElementById("request-button").addEventListener("click", () => changeStatus("documents requested"));
+document.getElementById("reopen-button").addEventListener("click", reopen);
+document.getElementById("free-button").addEventListener("click", rejectAndFree);

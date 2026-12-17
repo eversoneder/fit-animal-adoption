@@ -70,13 +70,35 @@ class ApplicationService {
             });
         }
 
+        let released = false;
         if (status === "accepted") {
             const animal = await animalService.getById(application.animal_id);
             if (animal && animal.status === "available") {
                 batch.update(doc(db, "animals", animal.id), { status: "reserved" });
             }
+        } else if (application.status === "accepted") {
+            released = await this.releaseAnimal(application, batch);
         }
         await batch.commit();
+        return released;
+    }
+
+    async releaseAnimal(application, batch) {
+        const animal = await animalService.getById(application.animal_id);
+        if (!animal || animal.status !== "reserved") {
+            return false;
+        }
+        const accepted = query(
+            collection(db, "applications"),
+            where("animal_id", "==", animal.id),
+            where("status", "==", "accepted")
+        );
+        const snapshot = await getDocs(accepted);
+        if (snapshot.docs.some((item) => item.id !== application.id)) {
+            return false;
+        }
+        batch.update(doc(db, "animals", animal.id), { status: "available" });
+        return true;
     }
 
     async editRequest(application, request, note) {

@@ -305,6 +305,10 @@ button:disabled {
     background: #8a0019;
 }
 
+.form-actions[hidden] {
+    display: none;
+}
+
 .form-actions {
     display: flex;
     flex-wrap: wrap;
