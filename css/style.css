@@ -336,7 +336,35 @@ button:disabled {
 }
 
 .decision-picture {
+    position: relative;
     flex: none;
+}
+
+.decision-picture svg {
+    display: block;
+    width: 56px;
+    height: 56px;
+}
+
+.sad-badge {
+    position: absolute;
+    right: -10px;
+    bottom: -10px;
+}
+
+.sad-badge svg {
+    width: 40px;
+    height: 40px;
+}
+
+.new-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    background: #d62828;
+    border-radius: 10px;
 }
 
 .decision-picture img {
@@ -527,6 +555,24 @@ td {
     margin-top: 0;
 }
 
+.request-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.request-head img {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.request-head p {
+    margin: 0;
+}
+
 .reference {
     font-size: 0.8rem;
     color: var(--muted);
@@ -648,6 +694,12 @@ form h2 {
 .request-history p {
     margin: 4px 0 0;
     white-space: pre-line;
+}
+
+.request-history li.answered,
+.document-list li.answers-request {
+    background: #eaf3fb;
+    border-color: #9cc3e4;
 }
 
 .request-history .actions {
@@ -885,10 +937,10 @@ form h2 {
 .hero-image {
     order: -1;
     justify-self: center;
-    width: 125%;
-    max-width: 488px;
+    width: 119%;
+    max-width: 464px;
     height: auto;
-    margin-block: -12.5%;
+    margin-block: -9.5%;
     pointer-events: none;
 }
 
@@ -951,7 +1003,8 @@ form h2 {
 
 @media (min-width: 900px) {
     .hero-image {
-        width: 125%;
-        margin-block: -12.5%;
+        width: 119%;
+        margin-block: -9.5%;
+        margin-right: -30px;
     }
 }

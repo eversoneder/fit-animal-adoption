@@ -101,6 +101,12 @@ class ApplicationService {
         return true;
     }
 
+    async markSeen(applicationId) {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "applications", applicationId), { new_documents: false });
+        await batch.commit();
+    }
+
     async editRequest(application, request, note) {
         const batch = writeBatch(db);
         batch.update(doc(db, "applications", application.id, "requests", request.id), {
@@ -160,6 +166,7 @@ class ApplicationService {
         });
         batch.update(doc(db, "applications", applicationId), {
             status: "pending",
+            new_documents: true,
             updated_at: serverTimestamp()
         });
         if (request) {

@@ -39,7 +39,7 @@ function createRow(application) {
     return row;
 }
 
-function createRequest(application, request) {
+function createRequest(application, request, coverUrl) {
     const card = document.createElement("div");
     card.className = "request-card";
 
@@ -47,6 +47,16 @@ function createRequest(application, request) {
     const animal = document.createElement("strong");
     animal.textContent = application.animal_name;
     note.append(animal, `: ${request ? request.note : application.staff_note}`);
+
+    const head = document.createElement("div");
+    head.className = "request-head";
+    if (coverUrl) {
+        const image = document.createElement("img");
+        image.src = coverUrl;
+        image.alt = application.animal_name;
+        head.append(image);
+    }
+    head.append(note);
 
     const label = document.createElement("label");
     label.textContent = "Upload the extra documents (JPG, PNG or PDF, up to 5 MB each)";
@@ -65,7 +75,7 @@ function createRequest(application, request) {
     button.textContent = "Send documents";
     button.addEventListener("click", () => sendDocuments(application, request, card, input, button));
 
-    card.append(note, label, input, message, button);
+    card.append(head, label, input, message, button);
     return card;
 }
 
@@ -84,7 +94,7 @@ async function getCoverUrl(application) {
 
 async function showDecisions(applications) {
     const decided = applications.filter((item) => item.status === "accepted" || item.status === "rejected");
-    const covers = await Promise.all(decided.map((item) => item.status === "accepted" ? getCoverUrl(item) : null));
+    const covers = await Promise.all(decided.map(getCoverUrl));
     const cards = decided.map((item, index) => createDecisionCard(item, covers[index]));
 
     decisions.hidden = decided.length === 0;
@@ -137,7 +147,8 @@ async function showApplications() {
             const history = await applicationService.getRequests(item.id);
             return history.find((entry) => entry.status === "open");
         }));
-        requestList.replaceChildren(...needDocuments.map((item, index) => createRequest(item, openRequests[index])));
+        const requestCovers = await Promise.all(needDocuments.map(getCoverUrl));
+        requestList.replaceChildren(...needDocuments.map((item, index) => createRequest(item, openRequests[index], requestCovers[index])));
     } catch (error) {
         message.textContent = "Your applications couldn't be loaded, please try again.";
     }

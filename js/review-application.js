@@ -2,7 +2,7 @@ import { authService } from "./auth.js";
 import { applicationService } from "./applications.js";
 import { confirmDialog } from "./confirm.js";
 import { clearErrors, showFieldError, showFormMessage } from "./form.js";
-import { statusLabel, formatDate } from "./format.js";
+import { statusLabel, formatDate, formatDateTime } from "./format.js";
 
 const applicationId = new URLSearchParams(window.location.search).get("id");
 const review = document.getElementById("review");
@@ -79,7 +79,7 @@ async function showDocuments(application) {
         fileName.textContent = item.file_name;
 
         const sent = document.createElement("span");
-        sent.textContent = `Sent ${formatDate(item.uploaded_at)}`;
+        sent.textContent = `Sent ${formatDateTime(item.uploaded_at)}`;
 
         const info = document.createElement("div");
         info.className = "document-info";
@@ -88,8 +88,9 @@ async function showDocuments(application) {
         const request = requests.find((entry) => entry.id === item.request_id);
         if (request) {
             const reason = document.createElement("span");
-            reason.textContent = `Asked for on ${formatDate(request.requested_at)}: ${request.note}`;
+            reason.textContent = `Asked for on ${formatDateTime(request.requested_at)}: ${request.note}`;
             info.append(reason);
+            entry.classList.add("answers-request");
         }
 
         const open = document.createElement("a");
@@ -111,18 +112,21 @@ const requestLabels = {
 };
 
 function requestDates(request) {
-    const dates = [`Requested ${formatDate(request.requested_at)}`];
+    const dates = [`Requested ${formatDateTime(request.requested_at)}`];
     if (request.status === "answered" && request.answered_at) {
-        dates.push(`sent ${formatDate(request.answered_at)}`);
+        dates.push(`sent ${formatDateTime(request.answered_at)}`);
     }
     if (request.status === "cancelled") {
-        dates.push(`cancelled ${formatDate(request.updated_at)}`);
+        dates.push(`cancelled ${formatDateTime(request.updated_at)}`);
     }
     return dates.join(", ");
 }
 
 function createRequestItem(request) {
     const entry = document.createElement("li");
+    if (request.status === "answered") {
+        entry.className = "answered";
+    }
 
     const heading = document.createElement("strong");
     heading.textContent = requestLabels[request.status];
@@ -244,7 +248,7 @@ function showDecision() {
 
     const text = document.getElementById("decision-text");
     text.hidden = !decided;
-    text.textContent = `This application was ${status} on ${formatDate(currentApplication.updated_at)}.`;
+    text.textContent = `This application was ${status} on ${formatDateTime(currentApplication.updated_at)}.`;
 
     const note = document.getElementById("decision-note");
     note.hidden = !decided || !currentApplication.staff_note;
@@ -349,6 +353,9 @@ async function showApplication() {
         await showRequests();
         await showDocuments(application);
         review.hidden = false;
+        if (application.new_documents) {
+            applicationService.markSeen(application.id).catch(() => {});
+        }
     } catch (error) {
         accessMessage.textContent = "The application couldn't be loaded, please try again.";
     }

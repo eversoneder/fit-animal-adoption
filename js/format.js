@@ -11,3 +11,9 @@ export function statusLabel(status) {
 export function formatDate(timestamp) {
     return timestamp.toDate().toLocaleDateString("en-IE");
 }
+
+export function formatDateTime(timestamp) {
+    const date = timestamp.toDate();
+    const time = date.toLocaleTimeString("en-IE", { hour: "2-digit", minute: "2-digit" });
+    return `${date.toLocaleDateString("en-IE")} at ${time}`;
+}
