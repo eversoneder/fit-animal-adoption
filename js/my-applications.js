@@ -1,5 +1,8 @@
 import { authService } from "./auth.js";
 import { applicationService } from "./applications.js";
+import { animalService } from "./animals.js";
+import { createDecisionCard } from "./decision-card.js";
+import { showConfetti } from "./confetti.js";
 import { pageWithReturn } from "./redirect.js";
 import { clearErrors, showFieldError, showFormMessage } from "./form.js";
 import { statusLabel, formatDate } from "./format.js";
@@ -10,6 +13,9 @@ const table = document.getElementById("applications");
 const rows = document.getElementById("application-rows");
 const requests = document.getElementById("requests");
 const requestList = document.getElementById("request-list");
+const decisions = document.getElementById("decisions");
+const decisionList = document.getElementById("decision-list");
+const celebrated = new Set();
 const allowedTypes = ["image/jpeg", "image/png", "application/pdf"];
 const maxFiles = 5;
 const maxFileSize = 5 * 1024 * 1024;
@@ -63,6 +69,34 @@ function createRequest(application, request) {
     return card;
 }
 
+async function getCoverUrl(application) {
+    try {
+        const animal = await animalService.getById(application.animal_id);
+        if (animal && animal.photo_paths.length > 0) {
+            const urls = await animalService.getPhotoUrls([animal.photo_paths[0]]);
+            return urls[0];
+        }
+    } catch (error) {
+        return null;
+    }
+    return null;
+}
+
+async function showDecisions(applications) {
+    const decided = applications.filter((item) => item.status === "accepted" || item.status === "rejected");
+    const covers = await Promise.all(decided.map((item) => item.status === "accepted" ? getCoverUrl(item) : null));
+    const cards = decided.map((item, index) => createDecisionCard(item, covers[index]));
+
+    decisions.hidden = decided.length === 0;
+    decisionList.replaceChildren(...cards);
+    decided.forEach((item, index) => {
+        if (item.status === "accepted" && !celebrated.has(item.id)) {
+            celebrated.add(item.id);
+            showConfetti(cards[index]);
+        }
+    });
+}
+
 async function sendDocuments(application, request, card, input, button) {
     clearErrors(card);
     const files = [...input.files];
@@ -97,6 +131,7 @@ async function showApplications() {
         requests.hidden = needDocuments.length === 0;
         rows.replaceChildren(...applications.map(createRow));
         addLabels(rows.closest("table"));
+        await showDecisions(applications);
 
         const openRequests = await Promise.all(needDocuments.map(async (item) => {
             const history = await applicationService.getRequests(item.id);

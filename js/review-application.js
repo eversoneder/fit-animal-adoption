@@ -198,7 +198,6 @@ async function saveEdit(request, field, message) {
     try {
         await applicationService.editRequest(currentApplication, request, note);
         currentApplication.staff_note = note;
-        statusForm.elements.staff_note.value = note;
         await showRequests();
         document.getElementById("status-result").textContent = "The request was updated.";
     } catch (error) {
@@ -238,14 +237,19 @@ async function showRequests() {
 function showDecision() {
     const status = currentApplication.status;
     const decided = status === "accepted" || status === "rejected";
-    document.getElementById("status-fields").hidden = decided;
+    document.getElementById("status-fields").hidden = status === "rejected";
     document.getElementById("status-buttons").hidden = decided;
     document.getElementById("decision-buttons").hidden = !decided;
     document.getElementById("free-button").hidden = status !== "accepted";
 
     const text = document.getElementById("decision-text");
     text.hidden = !decided;
-    text.textContent = `This application was ${status}.`;
+    text.textContent = `This application was ${status} on ${formatDate(currentApplication.updated_at)}.`;
+
+    const note = document.getElementById("decision-note");
+    note.hidden = !decided || !currentApplication.staff_note;
+    note.textContent = `Message to the adopter: ${currentApplication.staff_note}`;
+    statusForm.elements.staff_note.value = "";
 }
 
 function showSummary() {
@@ -260,7 +264,7 @@ const changes = {
         yes: "Yes, accept"
     },
     rejected: {
-        question: "Reject this application? The adopter will see it as rejected.",
+        question: "Reject this application? The adopter will see it as rejected, with your message.",
         yes: "Yes, reject"
     }
 };
@@ -270,8 +274,8 @@ async function changeStatus(status) {
     document.getElementById("status-result").textContent = "";
     const note = statusForm.elements.staff_note.value.trim();
 
-    if (status === "documents requested" && note === "") {
-        showFieldError(statusForm.elements.staff_note, "Add a note for the adopter.");
+    if ((status === "documents requested" || status === "rejected") && note === "") {
+        showFieldError(statusForm.elements.staff_note, "Add a message for the adopter.");
         return;
     }
     if (status === "documents requested" && requests.some((item) => item.status === "open")) {
@@ -289,9 +293,8 @@ async function applyStatus(status, note, confirmation) {
     const wasAccepted = currentApplication.status === "accepted";
     try {
         const released = await applicationService.setStatus(currentApplication, status, note);
-        currentApplication.status = status;
-        currentApplication.staff_note = note;
-        statusForm.elements.staff_note.value = note;
+        currentApplication = await applicationService.getById(currentApplication.id);
+        statusForm.elements.staff_note.value = "";
         showSummary();
         showDecision();
         await showRequests();
@@ -318,8 +321,13 @@ async function reopen() {
 async function rejectAndFree() {
     clearErrors(statusForm);
     document.getElementById("status-result").textContent = "";
-    await applyStatus("rejected", "", {
-        question: "Reject this application? The adopter will see it as rejected and the animal is available on the website again.",
+    const note = statusForm.elements.staff_note.value.trim();
+    if (note === "") {
+        showFieldError(statusForm.elements.staff_note, "Add a message for the adopter.");
+        return;
+    }
+    await applyStatus("rejected", note, {
+        question: "Reject this application? The adopter will see it as rejected with your message, and the animal is available on the website again.",
         yes: "Yes, reject"
     });
 }
@@ -333,7 +341,6 @@ async function showApplication() {
         }
 
         currentApplication = application;
-        statusForm.elements.staff_note.value = application.staff_note || "";
         document.getElementById("review-title").textContent =
             `${application.first_name} ${application.last_name} applying for ${application.animal_name}`;
         showSummary();
